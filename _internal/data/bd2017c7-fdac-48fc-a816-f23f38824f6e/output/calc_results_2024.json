@@ -1,0 +1,1051 @@
+{
+  "year": 2024,
+  "wa_stock_pnl": 1612.5584606061966,
+  "fifo_stock_pnl": -3752.189999999966,
+  "option_pnl": 54545.020000000004,
+  "wa_total": 56157.5784606062,
+  "fifo_total": 50792.83000000004,
+  "tax_rate": 0.2,
+  "wa_tax": 11231.51569212124,
+  "fifo_tax": 10158.566000000008,
+  "ipo_prices": {},
+  "ipo_details": {},
+  "stock_categories": {
+    "1177": {
+      "category": "B",
+      "has_init": false,
+      "has_buys": true,
+      "has_sells": true
+    },
+    "1810": {
+      "category": "A",
+      "has_init": true,
+      "has_buys": true,
+      "has_sells": true
+    },
+    "3868": {
+      "category": "B",
+      "has_init": false,
+      "has_buys": true,
+      "has_sells": true
+    },
+    "700": {
+      "category": "A",
+      "has_init": true,
+      "has_buys": true,
+      "has_sells": true
+    },
+    "880002": {
+      "category": "B",
+      "has_init": false,
+      "has_buys": false,
+      "has_sells": false
+    },
+    "968": {
+      "category": "B",
+      "has_init": false,
+      "has_buys": true,
+      "has_sells": true
+    }
+  },
+  "wa_results": {
+    "1177": [
+      {
+        "date": "2024-09-30",
+        "op": "buy",
+        "qty": 29000.0,
+        "price": 3.67,
+        "fees": 166.2,
+        "holding_shares": 29000.0,
+        "total_cost": 106596.2,
+        "avg_cost": 3.6757310344827587,
+        "pnl": 0
+      },
+      {
+        "date": "2024-09-30",
+        "op": "buy",
+        "qty": 1000.0,
+        "price": 3.67,
+        "fees": 6.32,
+        "holding_shares": 30000.0,
+        "total_cost": 110272.52,
+        "avg_cost": 3.6757506666666666,
+        "pnl": 0
+      },
+      {
+        "date": "2024-10-08",
+        "op": "sell",
+        "qty": 22000.0,
+        "price": 3.9,
+        "fees": 136.04,
+        "holding_shares": 8000.0,
+        "total_cost": 29406.005333333334,
+        "avg_cost": 3.6757506666666666,
+        "sell_avg_cost": 3.6757506666666666,
+        "pnl": 4797.445333333337
+      },
+      {
+        "date": "2024-10-15",
+        "op": "buy",
+        "qty": 4000.0,
+        "price": 3.69,
+        "fees": 37.68,
+        "holding_shares": 12000.0,
+        "total_cost": 44203.685333333335,
+        "avg_cost": 3.6836404444444444,
+        "pnl": 0
+      },
+      {
+        "date": "2024-11-20",
+        "op": "sell",
+        "qty": 12000.0,
+        "price": 3.39,
+        "fees": 73.66,
+        "holding_shares": 0,
+        "total_cost": 0,
+        "avg_cost": 0,
+        "sell_avg_cost": 3.6836404444444444,
+        "pnl": -3597.345333333338
+      }
+    ],
+    "1810": [
+      {
+        "date": "2024-01-08",
+        "op": "buy",
+        "qty": 800.0,
+        "price": 14.42,
+        "fees": 33.44,
+        "holding_shares": 186805.0,
+        "total_cost": 3419181.04,
+        "avg_cost": 18.303477101790637,
+        "pnl": 0
+      },
+      {
+        "date": "2024-07-25",
+        "op": "buy",
+        "qty": 1600.0,
+        "price": 16.18,
+        "fees": 52.97,
+        "holding_shares": 188405.0,
+        "total_cost": 3445122.0100000002,
+        "avg_cost": 18.28572495422096,
+        "pnl": 0
+      },
+      {
+        "date": "2024-08-22",
+        "op": "sell",
+        "qty": 8000.0,
+        "price": 18.6,
+        "fees": 224.27,
+        "holding_shares": 180405.0,
+        "total_cost": 3298836.2103662323,
+        "avg_cost": 18.28572495422096,
+        "sell_avg_cost": 18.28572495422096,
+        "pnl": 2289.930366232322
+      }
+    ],
+    "3868": [
+      {
+        "date": "2024-11-29",
+        "op": "buy",
+        "qty": 64000.0,
+        "price": 0.82,
+        "fees": 90.21,
+        "holding_shares": 64000.0,
+        "total_cost": 52570.21,
+        "avg_cost": 0.8214095312499999,
+        "pnl": 0
+      },
+      {
+        "date": "2024-12-11",
+        "op": "sell",
+        "qty": 64000.0,
+        "price": 0.83,
+        "fees": 91.45,
+        "holding_shares": 0,
+        "total_cost": 0,
+        "avg_cost": 0,
+        "sell_avg_cost": 0.8214095312499999,
+        "pnl": 458.3400000000038
+      },
+      {
+        "date": "2024-12-31",
+        "op": "buy",
+        "qty": 32000.0,
+        "price": 0.78,
+        "fees": 35.12,
+        "holding_shares": 32000.0,
+        "total_cost": 24995.12,
+        "avg_cost": 0.7810975,
+        "pnl": 0
+      },
+      {
+        "date": "2024-12-31",
+        "op": "buy",
+        "qty": 6000.0,
+        "price": 0.78,
+        "fees": 13.4,
+        "holding_shares": 38000.0,
+        "total_cost": 29688.519999999997,
+        "avg_cost": 0.781276842105263,
+        "pnl": 0
+      },
+      {
+        "date": "2024-12-31",
+        "op": "buy",
+        "qty": 2000.0,
+        "price": 0.78,
+        "fees": 10.13,
+        "holding_shares": 40000.0,
+        "total_cost": 31258.649999999998,
+        "avg_cost": 0.7814662499999999,
+        "pnl": 0
+      },
+      {
+        "date": "2024-12-31",
+        "op": "buy",
+        "qty": 22000.0,
+        "price": 0.78,
+        "fees": 32.97,
+        "holding_shares": 62000.0,
+        "total_cost": 48451.619999999995,
+        "avg_cost": 0.7814777419354838,
+        "pnl": 0
+      }
+    ],
+    "700": [
+      {
+        "date": "2024-09-30",
+        "op": "buy",
+        "qty": 200.0,
+        "price": 449.2,
+        "fees": 141.59,
+        "holding_shares": 351.0,
+        "total_cost": 168415.52,
+        "avg_cost": 479.8162962962963,
+        "pnl": 0
+      },
+      {
+        "date": "2024-10-08",
+        "op": "buy",
+        "qty": 200.0,
+        "price": 448.0,
+        "fees": 141.49,
+        "holding_shares": 551.0,
+        "total_cost": 258157.01,
+        "avg_cost": 468.52451905626134,
+        "pnl": 0
+      },
+      {
+        "date": "2024-12-31",
+        "op": "sell",
+        "qty": 100.0,
+        "price": 418.2,
+        "fees": 75.1,
+        "holding_shares": 451.0,
+        "total_cost": 211304.55809437388,
+        "avg_cost": 468.52451905626134,
+        "sell_avg_cost": 468.52451905626134,
+        "pnl": -5107.551905626133
+      }
+    ],
+    "968": [
+      {
+        "date": "2024-11-20",
+        "op": "buy",
+        "qty": 10000.0,
+        "price": 3.26,
+        "fees": 50.77,
+        "holding_shares": 10000.0,
+        "total_cost": 32650.769999999997,
+        "avg_cost": 3.265077,
+        "pnl": 0
+      },
+      {
+        "date": "2024-11-20",
+        "op": "buy",
+        "qty": 4000.0,
+        "price": 3.26,
+        "fees": 32.8,
+        "holding_shares": 14000.0,
+        "total_cost": 45723.56999999999,
+        "avg_cost": 3.2659692857142852,
+        "pnl": 0
+      },
+      {
+        "date": "2024-11-29",
+        "op": "sell",
+        "qty": 14000.0,
+        "price": 3.47,
+        "fees": 84.69,
+        "holding_shares": 0,
+        "total_cost": 0,
+        "avg_cost": 0,
+        "sell_avg_cost": 3.2659692857142852,
+        "pnl": 2771.7400000000052
+      },
+      {
+        "date": "2024-12-11",
+        "op": "buy",
+        "qty": 16000.0,
+        "price": 3.25,
+        "fees": 89.02,
+        "holding_shares": 16000.0,
+        "total_cost": 52089.02,
+        "avg_cost": 3.25556375,
+        "pnl": 0
+      }
+    ]
+  },
+  "fifo_results": {
+    "1177": [
+      {
+        "date": "2024-09-30",
+        "op": "buy",
+        "qty": 29000.0,
+        "price": 3.67,
+        "fees": 166.2,
+        "holding_shares": 29000.0,
+        "pnl": 0
+      },
+      {
+        "date": "2024-09-30",
+        "op": "buy",
+        "qty": 1000.0,
+        "price": 3.67,
+        "fees": 6.32,
+        "holding_shares": 30000.0,
+        "pnl": 0
+      },
+      {
+        "date": "2024-10-08",
+        "op": "sell",
+        "qty": 22000.0,
+        "price": 3.9,
+        "fees": 136.04,
+        "holding_shares": 8000.0,
+        "fifo_cost": 3.6757310344827583,
+        "pnl": 4797.8772413793195
+      },
+      {
+        "date": "2024-10-15",
+        "op": "buy",
+        "qty": 4000.0,
+        "price": 3.69,
+        "fees": 37.68,
+        "holding_shares": 12000.0,
+        "pnl": 0
+      },
+      {
+        "date": "2024-11-20",
+        "op": "sell",
+        "qty": 12000.0,
+        "price": 3.39,
+        "fees": 73.66,
+        "holding_shares": 0,
+        "fifo_cost": 3.6836764367816093,
+        "pnl": -3597.7772413793136
+      }
+    ],
+    "1810": [
+      {
+        "date": "2024-01-08",
+        "op": "buy",
+        "qty": 800.0,
+        "price": 14.42,
+        "fees": 33.44,
+        "holding_shares": 186805.0,
+        "pnl": 0
+      },
+      {
+        "date": "2024-07-25",
+        "op": "buy",
+        "qty": 1600.0,
+        "price": 16.18,
+        "fees": 52.97,
+        "holding_shares": 188405.0,
+        "pnl": 0
+      },
+      {
+        "date": "2024-08-22",
+        "op": "sell",
+        "qty": 8000.0,
+        "price": 18.6,
+        "fees": 224.27,
+        "holding_shares": 180405.0,
+        "fifo_cost": 18.32,
+        "pnl": 2015.7300000000105
+      }
+    ],
+    "3868": [
+      {
+        "date": "2024-11-29",
+        "op": "buy",
+        "qty": 64000.0,
+        "price": 0.82,
+        "fees": 90.21,
+        "holding_shares": 64000.0,
+        "pnl": 0
+      },
+      {
+        "date": "2024-12-11",
+        "op": "sell",
+        "qty": 64000.0,
+        "price": 0.83,
+        "fees": 91.45,
+        "holding_shares": 0,
+        "fifo_cost": 0.8214095312499999,
+        "pnl": 458.3400000000038
+      },
+      {
+        "date": "2024-12-31",
+        "op": "buy",
+        "qty": 32000.0,
+        "price": 0.78,
+        "fees": 35.12,
+        "holding_shares": 32000.0,
+        "pnl": 0
+      },
+      {
+        "date": "2024-12-31",
+        "op": "buy",
+        "qty": 6000.0,
+        "price": 0.78,
+        "fees": 13.4,
+        "holding_shares": 38000.0,
+        "pnl": 0
+      },
+      {
+        "date": "2024-12-31",
+        "op": "buy",
+        "qty": 2000.0,
+        "price": 0.78,
+        "fees": 10.13,
+        "holding_shares": 40000.0,
+        "pnl": 0
+      },
+      {
+        "date": "2024-12-31",
+        "op": "buy",
+        "qty": 22000.0,
+        "price": 0.78,
+        "fees": 32.97,
+        "holding_shares": 62000.0,
+        "pnl": 0
+      }
+    ],
+    "700": [
+      {
+        "date": "2024-09-30",
+        "op": "buy",
+        "qty": 200.0,
+        "price": 449.2,
+        "fees": 141.59,
+        "holding_shares": 351.0,
+        "pnl": 0
+      },
+      {
+        "date": "2024-10-08",
+        "op": "buy",
+        "qty": 200.0,
+        "price": 448.0,
+        "fees": 141.49,
+        "holding_shares": 551.0,
+        "pnl": 0
+      },
+      {
+        "date": "2024-12-31",
+        "op": "sell",
+        "qty": 100.0,
+        "price": 418.2,
+        "fees": 75.1,
+        "holding_shares": 451.0,
+        "fifo_cost": 519.43,
+        "pnl": -10198.099999999991
+      }
+    ],
+    "968": [
+      {
+        "date": "2024-11-20",
+        "op": "buy",
+        "qty": 10000.0,
+        "price": 3.26,
+        "fees": 50.77,
+        "holding_shares": 10000.0,
+        "pnl": 0
+      },
+      {
+        "date": "2024-11-20",
+        "op": "buy",
+        "qty": 4000.0,
+        "price": 3.26,
+        "fees": 32.8,
+        "holding_shares": 14000.0,
+        "pnl": 0
+      },
+      {
+        "date": "2024-11-29",
+        "op": "sell",
+        "qty": 14000.0,
+        "price": 3.47,
+        "fees": 84.69,
+        "holding_shares": 0,
+        "fifo_cost": 3.2659692857142852,
+        "pnl": 2771.7400000000052
+      },
+      {
+        "date": "2024-12-11",
+        "op": "buy",
+        "qty": 16000.0,
+        "price": 3.25,
+        "fees": 89.02,
+        "holding_shares": 16000.0,
+        "pnl": 0
+      }
+    ]
+  },
+  "option_details": {
+    "MIU240327P10500": {
+      "category": "init+expired_2025",
+      "in_init": true,
+      "in_end": false,
+      "cash_flow_2025": 0,
+      "init_cost_value": -10100.0,
+      "init_cost_price": 1.01,
+      "init_quantity": -10.0,
+      "init_multiplier": 1000.0,
+      "realized_pnl": 10100.0
+    },
+    "MIU240627P9500": {
+      "category": "init+expired_2025",
+      "in_init": true,
+      "in_end": false,
+      "cash_flow_2025": 0,
+      "init_cost_value": -10300.0,
+      "init_cost_price": 1.03,
+      "init_quantity": -10.0,
+      "init_multiplier": 1000.0,
+      "realized_pnl": 10300.0
+    },
+    "MIU241230P12500": {
+      "category": "new_2025+closed_2025",
+      "in_init": false,
+      "in_end": false,
+      "cash_flow_2025": 9555.8,
+      "init_cost_value": 0,
+      "init_cost_price": 0,
+      "init_quantity": 0,
+      "init_multiplier": 1,
+      "realized_pnl": 9555.8
+    },
+    "MIU241230P13500": {
+      "category": "init+expired_2025",
+      "in_init": true,
+      "in_end": false,
+      "cash_flow_2025": 0,
+      "init_cost_value": -20900.0,
+      "init_cost_price": 1.045,
+      "init_quantity": -20.0,
+      "init_multiplier": 1000.0,
+      "realized_pnl": 20900.0
+    },
+    "MIU250328P15000": {
+      "category": "new_2025+still_open",
+      "in_init": false,
+      "in_end": true,
+      "cash_flow_2025": 9456.0,
+      "init_cost_value": 0,
+      "init_cost_price": 0,
+      "init_quantity": 0,
+      "init_multiplier": 1,
+      "realized_pnl": 0
+    },
+    "MIU250627P13500": {
+      "category": "new_2025+still_open",
+      "in_init": false,
+      "in_end": true,
+      "cash_flow_2025": 9955.0,
+      "init_cost_value": 0,
+      "init_cost_price": 0,
+      "init_quantity": 0,
+      "init_multiplier": 1,
+      "realized_pnl": 0
+    },
+    "MIU250627P14000": {
+      "category": "new_2025+still_open",
+      "in_init": false,
+      "in_end": true,
+      "cash_flow_2025": 9456.0,
+      "init_cost_value": 0,
+      "init_cost_price": 0,
+      "init_quantity": 0,
+      "init_multiplier": 1,
+      "realized_pnl": 0
+    },
+    "MIU250929C28000": {
+      "category": "new_2025+still_open",
+      "in_init": false,
+      "in_end": true,
+      "cash_flow_2025": 11452.0,
+      "init_cost_value": 0,
+      "init_cost_price": 0,
+      "init_quantity": 0,
+      "init_multiplier": 1,
+      "realized_pnl": 0
+    },
+    "MIU250929C35000": {
+      "category": "new_2025+still_open",
+      "in_init": false,
+      "in_end": true,
+      "cash_flow_2025": 13448.0,
+      "init_cost_value": 0,
+      "init_cost_price": 0,
+      "init_quantity": 0,
+      "init_multiplier": 1,
+      "realized_pnl": 0
+    },
+    "SHL250227P3000": {
+      "category": "new_2025+still_open",
+      "in_init": false,
+      "in_end": true,
+      "cash_flow_2025": 9545.8,
+      "init_cost_value": 0,
+      "init_cost_price": 0,
+      "init_quantity": 0,
+      "init_multiplier": 1,
+      "realized_pnl": 0
+    },
+    "SHL250328P3000": {
+      "category": "new_2025+still_open",
+      "in_init": false,
+      "in_end": true,
+      "cash_flow_2025": 5164.6,
+      "init_cost_value": 0,
+      "init_cost_price": 0,
+      "init_quantity": 0,
+      "init_multiplier": 1,
+      "realized_pnl": 0
+    },
+    "SMC250929P14000": {
+      "category": "new_2025+still_open",
+      "in_init": false,
+      "in_end": true,
+      "cash_flow_2025": 10651.6,
+      "init_cost_value": 0,
+      "init_cost_price": 0,
+      "init_quantity": 0,
+      "init_multiplier": 1,
+      "realized_pnl": 0
+    },
+    "TCH240327C400000": {
+      "category": "init+expired_2025",
+      "in_init": true,
+      "in_end": false,
+      "cash_flow_2025": 0,
+      "init_cost_value": -2469.0,
+      "init_cost_price": 24.69,
+      "init_quantity": -1.0,
+      "init_multiplier": 100.0,
+      "realized_pnl": 2469.0
+    },
+    "TCH240627C420000": {
+      "category": "init+expired_2025",
+      "in_init": true,
+      "in_end": false,
+      "cash_flow_2025": 0,
+      "init_cost_value": -2776.0,
+      "init_cost_price": 27.76,
+      "init_quantity": -1.0,
+      "init_multiplier": 100.0,
+      "realized_pnl": 2776.0
+    },
+    "TCH240627C430000": {
+      "category": "init+expired_2025",
+      "in_init": true,
+      "in_end": false,
+      "cash_flow_2025": 0,
+      "init_cost_value": -2354.0,
+      "init_cost_price": 23.54,
+      "init_quantity": -1.0,
+      "init_multiplier": 100.0,
+      "realized_pnl": 2354.0
+    },
+    "TCH240927C360000": {
+      "category": "init+closed_2025",
+      "in_init": true,
+      "in_end": false,
+      "cash_flow_2025": -12444.78,
+      "init_cost_value": -8535.0,
+      "init_cost_price": 17.07,
+      "init_quantity": -5.0,
+      "init_multiplier": 100.0,
+      "realized_pnl": -3909.7800000000007
+    },
+    "TCH250328C480000": {
+      "category": "new_2025+still_open",
+      "in_init": false,
+      "in_end": true,
+      "cash_flow_2025": 10643.61,
+      "init_cost_value": 0,
+      "init_cost_price": 0,
+      "init_quantity": 0,
+      "init_multiplier": 1,
+      "realized_pnl": 0
+    },
+    "TCH250627C480000": {
+      "category": "new_2025+still_open",
+      "in_init": false,
+      "in_end": true,
+      "cash_flow_2025": 10698.5,
+      "init_cost_value": 0,
+      "init_cost_price": 0,
+      "init_quantity": 0,
+      "init_multiplier": 1,
+      "realized_pnl": 0
+    },
+    "TCH250929C480000": {
+      "category": "new_2025+still_open",
+      "in_init": false,
+      "in_end": true,
+      "cash_flow_2025": 10049.8,
+      "init_cost_value": 0,
+      "init_cost_price": 0,
+      "init_quantity": 0,
+      "init_multiplier": 1,
+      "realized_pnl": 0
+    },
+    "TCH250929C540000": {
+      "category": "new_2025+still_open",
+      "in_init": false,
+      "in_end": true,
+      "cash_flow_2025": 11946.0,
+      "init_cost_value": 0,
+      "init_cost_price": 0,
+      "init_quantity": 0,
+      "init_multiplier": 1,
+      "realized_pnl": 0
+    }
+  },
+  "init_costs_used": {
+    "700": {
+      "cost": 519.43,
+      "name": "腾讯控股",
+      "source": "2021-2024年度移动加权平均成本",
+      "asset_type": "stock"
+    },
+    "1810": {
+      "cost": 18.32,
+      "name": "小米集团-W",
+      "source": "2021-2024年度移动加权平均成本",
+      "asset_type": "stock"
+    },
+    "MIU240627P9500": {
+      "cost": 1.03,
+      "name": "小米集团-W",
+      "source": "2023年度开仓交易",
+      "asset_type": "option",
+      "quantity": -10,
+      "multiplier": 1000
+    },
+    "MIU240327P10500": {
+      "cost": 1.01,
+      "name": "小米集团-W",
+      "source": "2023年度开仓交易",
+      "asset_type": "option",
+      "quantity": -10,
+      "multiplier": 1000
+    },
+    "TCH240327C400000": {
+      "cost": 24.69,
+      "name": "腾讯控股",
+      "source": "2023年度开仓交易",
+      "asset_type": "option",
+      "quantity": -1,
+      "multiplier": 100
+    },
+    "TCH240927C360000": {
+      "cost": 17.07,
+      "name": "腾讯控股",
+      "source": "2023年度开仓交易",
+      "asset_type": "option",
+      "quantity": -5,
+      "multiplier": 100
+    },
+    "MIU241230P13500": {
+      "cost": 1.045,
+      "name": "小米集团-W",
+      "source": "2023年度开仓交易",
+      "asset_type": "option",
+      "quantity": -20,
+      "multiplier": 1000
+    },
+    "TCH240627C430000": {
+      "cost": 23.54,
+      "name": "腾讯控股",
+      "source": "2023年度开仓交易",
+      "asset_type": "option",
+      "quantity": -1,
+      "multiplier": 100
+    },
+    "TCH240627C420000": {
+      "cost": 27.76,
+      "name": "腾讯控股",
+      "source": "2023年度开仓交易",
+      "asset_type": "option",
+      "quantity": -1,
+      "multiplier": 100
+    }
+  },
+  "init_stock_holdings": {
+    "700": {
+      "code": "700",
+      "name": "腾讯控股",
+      "quantity": 151.0,
+      "price": 293.6,
+      "market_value": 44333.6,
+      "type": "stock",
+      "multiplier": 1.0
+    },
+    "1810": {
+      "code": "1810",
+      "name": "小米集团-W",
+      "quantity": 186005.0,
+      "price": 15.6,
+      "market_value": 2901678.0,
+      "type": "stock",
+      "multiplier": 1.0
+    }
+  },
+  "end_stock_holdings": {
+    "968": {
+      "code": "968",
+      "name": "信义光能",
+      "quantity": 16000.0,
+      "price": 3.14,
+      "market_value": 50240.0,
+      "type": "stock",
+      "multiplier": 1.0
+    },
+    "8880002": {
+      "code": "8880002",
+      "name": "",
+      "quantity": -6983.34,
+      "price": 1.0,
+      "market_value": -6983.34,
+      "type": "stock",
+      "multiplier": 1.0
+    },
+    "700": {
+      "code": "700",
+      "name": "腾讯控股",
+      "quantity": 451.0,
+      "price": 417.0,
+      "market_value": 188067.0,
+      "type": "stock",
+      "multiplier": 1.0
+    },
+    "880002": {
+      "code": "880002",
+      "name": "",
+      "quantity": 621.897962,
+      "price": 11.23016,
+      "market_value": 6984.01361693,
+      "type": "stock",
+      "multiplier": 1.0
+    },
+    "3868": {
+      "code": "3868",
+      "name": "信义能源",
+      "quantity": 62000.0,
+      "price": 0.79,
+      "market_value": 48980.0,
+      "type": "stock",
+      "multiplier": 1.0
+    },
+    "1810": {
+      "code": "1810",
+      "name": "小米集团-W",
+      "quantity": 180405.0,
+      "price": 34.5,
+      "market_value": 6223972.5,
+      "type": "stock",
+      "multiplier": 1.0
+    }
+  },
+  "init_option_holdings": {
+    "MIU240627P9500": {
+      "code": "MIU240627P9500",
+      "name": "小米集团-W",
+      "quantity": -10.0,
+      "price": 0.11,
+      "market_value": -1100.0,
+      "type": "option",
+      "multiplier": 1000.0
+    },
+    "MIU240327P10500": {
+      "code": "MIU240327P10500",
+      "name": "小米集团-W",
+      "quantity": -10.0,
+      "price": 0.06,
+      "market_value": -600.0,
+      "type": "option",
+      "multiplier": 1000.0
+    },
+    "TCH240327C400000": {
+      "code": "TCH240327C400000",
+      "name": "腾讯控股",
+      "quantity": -1.0,
+      "price": 1.52,
+      "market_value": -152.0,
+      "type": "option",
+      "multiplier": 100.0
+    },
+    "TCH240927C360000": {
+      "code": "TCH240927C360000",
+      "name": "腾讯控股",
+      "quantity": -5.0,
+      "price": 13.12,
+      "market_value": -6560.0,
+      "type": "option",
+      "multiplier": 100.0
+    },
+    "MIU241230P13500": {
+      "code": "MIU241230P13500",
+      "name": "小米集团-W",
+      "quantity": -20.0,
+      "price": 1.09,
+      "market_value": -21800.0,
+      "type": "option",
+      "multiplier": 1000.0
+    },
+    "TCH240627C430000": {
+      "code": "TCH240627C430000",
+      "name": "腾讯控股",
+      "quantity": -1.0,
+      "price": 2.99,
+      "market_value": -299.0,
+      "type": "option",
+      "multiplier": 100.0
+    },
+    "TCH240627C420000": {
+      "code": "TCH240627C420000",
+      "name": "腾讯控股",
+      "quantity": -1.0,
+      "price": 3.2,
+      "market_value": -320.0,
+      "type": "option",
+      "multiplier": 100.0
+    }
+  },
+  "end_option_holdings": {
+    "SHL250328P3000": {
+      "code": "SHL250328P3000",
+      "name": "信义光能",
+      "quantity": -10.0,
+      "price": 0.23,
+      "market_value": -4600.0,
+      "type": "option",
+      "multiplier": 2000.0
+    },
+    "MIU250627P14000": {
+      "code": "MIU250627P14000",
+      "name": "小米集团-W",
+      "quantity": -10.0,
+      "price": 0.01,
+      "market_value": -100.0,
+      "type": "option",
+      "multiplier": 1000.0
+    },
+    "MIU250627P13500": {
+      "code": "MIU250627P13500",
+      "name": "小米集团-W",
+      "quantity": -10.0,
+      "price": 0.01,
+      "market_value": -100.0,
+      "type": "option",
+      "multiplier": 1000.0
+    },
+    "SHL250227P3000": {
+      "code": "SHL250227P3000",
+      "name": "信义光能",
+      "quantity": -20.0,
+      "price": 0.17,
+      "market_value": -6800.0,
+      "type": "option",
+      "multiplier": 2000.0
+    },
+    "MIU250929C28000": {
+      "code": "MIU250929C28000",
+      "name": "小米集团-W",
+      "quantity": -10.0,
+      "price": 8.83,
+      "market_value": -88300.0,
+      "type": "option",
+      "multiplier": 1000.0
+    },
+    "TCH250929C540000": {
+      "code": "TCH250929C540000",
+      "name": "腾讯控股",
+      "quantity": -5.0,
+      "price": 12.6,
+      "market_value": -6300.0,
+      "type": "option",
+      "multiplier": 100.0
+    },
+    "TCH250929C480000": {
+      "code": "TCH250929C480000",
+      "name": "腾讯控股",
+      "quantity": -5.0,
+      "price": 22.33,
+      "market_value": -11165.0,
+      "type": "option",
+      "multiplier": 100.0
+    },
+    "SMC250929P14000": {
+      "code": "SMC250929P14000",
+      "name": "中芯国际",
+      "quantity": -4.0,
+      "price": 0.1,
+      "market_value": -1000.0,
+      "type": "option",
+      "multiplier": 2500.0
+    },
+    "TCH250627C480000": {
+      "code": "TCH250627C480000",
+      "name": "腾讯控股",
+      "quantity": -5.0,
+      "price": 15.68,
+      "market_value": -7840.0,
+      "type": "option",
+      "multiplier": 100.0
+    },
+    "TCH250328C480000": {
+      "code": "TCH250328C480000",
+      "name": "腾讯控股",
+      "quantity": -5.0,
+      "price": 7.65,
+      "market_value": -3825.0,
+      "type": "option",
+      "multiplier": 100.0
+    },
+    "MIU250328P15000": {
+      "code": "MIU250328P15000",
+      "name": "小米集团-W",
+      "quantity": -10.0,
+      "price": 0.01,
+      "market_value": -100.0,
+      "type": "option",
+      "multiplier": 1000.0
+    },
+    "MIU250929C35000": {
+      "code": "MIU250929C35000",
+      "name": "小米集团-W",
+      "quantity": -10.0,
+      "price": 4.95,
+      "market_value": -49500.0,
+      "type": "option",
+      "multiplier": 1000.0
+    }
+  },
+  "exercise_trades": []
+}

@@ -1,0 +1,254 @@
+{
+  "stock_results": {
+    "1810": {
+      "code": "1810",
+      "matched_code": "1810",
+      "name": "小米集团-W",
+      "current_quantity": 186005.0,
+      "sources": [
+        {
+          "type": "buy_trades",
+          "label": "2021年度买入交易均价",
+          "cost": 25.8289,
+          "total_qty": 67800.0,
+          "trade_count": 20,
+          "detail": "20笔买入，共67800股，均价25.8289"
+        },
+        {
+          "type": "buy_trades",
+          "label": "2022年度买入交易均价",
+          "cost": 15.9637,
+          "total_qty": 63000.0,
+          "trade_count": 13,
+          "detail": "13笔买入，共63000股，均价15.9637"
+        },
+        {
+          "type": "buy_trades",
+          "label": "2023年度买入交易均价",
+          "cost": 11.9123,
+          "total_qty": 55200.0,
+          "trade_count": 10,
+          "detail": "10笔买入，共55200股，均价11.9123"
+        },
+        {
+          "type": "buy_trades",
+          "label": "2024年度买入交易均价",
+          "cost": 15.6293,
+          "total_qty": 2400.0,
+          "trade_count": 2,
+          "detail": "2笔买入，共2400股，均价15.6293"
+        },
+        {
+          "type": "weighted_avg",
+          "label": "2021-2024年度移动加权平均成本",
+          "cost": 18.3226,
+          "detail": "考虑期初持仓和卖出后的加权平均成本18.3226"
+        }
+      ],
+      "recommended_cost": 18.3226,
+      "recommended_source": "2021-2024年度移动加权平均成本"
+    },
+    "700": {
+      "code": "700",
+      "matched_code": "700",
+      "name": "腾讯控股",
+      "current_quantity": 151.0,
+      "sources": [
+        {
+          "type": "buy_trades",
+          "label": "2021年度买入交易均价",
+          "cost": 550.155,
+          "total_qty": 300.0,
+          "trade_count": 1,
+          "detail": "1笔买入，共300股，均价550.1550"
+        },
+        {
+          "type": "buy_trades",
+          "label": "2024年度买入交易均价",
+          "cost": 449.3077,
+          "total_qty": 400.0,
+          "trade_count": 2,
+          "detail": "2笔买入，共400股，均价449.3077"
+        },
+        {
+          "type": "weighted_avg",
+          "label": "2021-2024年度移动加权平均成本",
+          "cost": 519.4309,
+          "detail": "考虑期初持仓和卖出后的加权平均成本519.4309"
+        }
+      ],
+      "recommended_cost": 519.4309,
+      "recommended_source": "2021-2024年度移动加权平均成本"
+    }
+  },
+  "option_results": {
+    "MIU240327P10500": {
+      "code": "MIU240327P10500",
+      "name": "小米集团-W",
+      "current_quantity": -10.0,
+      "sources": [
+        {
+          "type": "open_trades",
+          "label": "2023年度开仓交易",
+          "cost": 1.01,
+          "trade_count": 1,
+          "detail": "1笔开仓，均价1.0100"
+        }
+      ],
+      "recommended_cost": 1.01,
+      "recommended_source": "2023年度开仓交易"
+    },
+    "MIU240627P9500": {
+      "code": "MIU240627P9500",
+      "name": "小米集团-W",
+      "current_quantity": -10.0,
+      "sources": [
+        {
+          "type": "open_trades",
+          "label": "2023年度开仓交易",
+          "cost": 1.03,
+          "trade_count": 1,
+          "detail": "1笔开仓，均价1.0300"
+        }
+      ],
+      "recommended_cost": 1.03,
+      "recommended_source": "2023年度开仓交易"
+    },
+    "MIU241230P13500": {
+      "code": "MIU241230P13500",
+      "name": "小米集团-W",
+      "current_quantity": -20.0,
+      "sources": [
+        {
+          "type": "open_trades",
+          "label": "2023年度开仓交易",
+          "cost": 1.045,
+          "trade_count": 2,
+          "detail": "2笔开仓，均价1.0450"
+        }
+      ],
+      "recommended_cost": 1.045,
+      "recommended_source": "2023年度开仓交易"
+    },
+    "TCH240327C400000": {
+      "code": "TCH240327C400000",
+      "name": "腾讯控股",
+      "current_quantity": -1.0,
+      "sources": [
+        {
+          "type": "open_trades",
+          "label": "2023年度开仓交易",
+          "cost": 24.69,
+          "trade_count": 1,
+          "detail": "1笔开仓，均价24.6900"
+        }
+      ],
+      "recommended_cost": 24.69,
+      "recommended_source": "2023年度开仓交易"
+    },
+    "TCH240627C420000": {
+      "code": "TCH240627C420000",
+      "name": "腾讯控股",
+      "current_quantity": -1.0,
+      "sources": [
+        {
+          "type": "open_trades",
+          "label": "2023年度开仓交易",
+          "cost": 27.76,
+          "trade_count": 1,
+          "detail": "1笔开仓，均价27.7600"
+        }
+      ],
+      "recommended_cost": 27.76,
+      "recommended_source": "2023年度开仓交易"
+    },
+    "TCH240627C430000": {
+      "code": "TCH240627C430000",
+      "name": "腾讯控股",
+      "current_quantity": -1.0,
+      "sources": [
+        {
+          "type": "open_trades",
+          "label": "2023年度开仓交易",
+          "cost": 23.54,
+          "trade_count": 1,
+          "detail": "1笔开仓，均价23.5400"
+        }
+      ],
+      "recommended_cost": 23.54,
+      "recommended_source": "2023年度开仓交易"
+    },
+    "TCH240927C360000": {
+      "code": "TCH240927C360000",
+      "name": "腾讯控股",
+      "current_quantity": -5.0,
+      "sources": [
+        {
+          "type": "open_trades",
+          "label": "2023年度开仓交易",
+          "cost": 17.07,
+          "trade_count": 1,
+          "detail": "1笔开仓，均价17.0700"
+        }
+      ],
+      "recommended_cost": 17.07,
+      "recommended_source": "2023年度开仓交易"
+    }
+  },
+  "auto_costs": {
+    "1810": {
+      "cost": 18.3226,
+      "name": "小米集团-W",
+      "source": "2021-2024年度移动加权平均成本",
+      "asset_type": "stock"
+    },
+    "700": {
+      "cost": 519.4309,
+      "name": "腾讯控股",
+      "source": "2021-2024年度移动加权平均成本",
+      "asset_type": "stock"
+    },
+    "MIU240327P10500": {
+      "cost": 1.01,
+      "name": "小米集团-W",
+      "source": "2023年度开仓交易",
+      "asset_type": "option"
+    },
+    "MIU240627P9500": {
+      "cost": 1.03,
+      "name": "小米集团-W",
+      "source": "2023年度开仓交易",
+      "asset_type": "option"
+    },
+    "MIU241230P13500": {
+      "cost": 1.045,
+      "name": "小米集团-W",
+      "source": "2023年度开仓交易",
+      "asset_type": "option"
+    },
+    "TCH240327C400000": {
+      "cost": 24.69,
+      "name": "腾讯控股",
+      "source": "2023年度开仓交易",
+      "asset_type": "option"
+    },
+    "TCH240627C420000": {
+      "cost": 27.76,
+      "name": "腾讯控股",
+      "source": "2023年度开仓交易",
+      "asset_type": "option"
+    },
+    "TCH240627C430000": {
+      "cost": 23.54,
+      "name": "腾讯控股",
+      "source": "2023年度开仓交易",
+      "asset_type": "option"
+    },
+    "TCH240927C360000": {
+      "cost": 17.07,
+      "name": "腾讯控股",
+      "source": "2023年度开仓交易",
+      "asset_type": "option"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "_说明": "期初持仓成本配置文件 - 用户确认的真实买入成本",
+  "_使用方法": "格式: 股票代码 -> {cost: 成本价, name: 公司名, source: 来源说明}",
+  "700": {
+    "cost": 519.43,
+    "name": "腾讯控股",
+    "source": "2021-2024年度移动加权平均成本",
+    "asset_type": "stock"
+  },
+  "1810": {
+    "cost": 18.32,
+    "name": "小米集团-W",
+    "source": "2021-2024年度移动加权平均成本",
+    "asset_type": "stock"
+  },
+  "MIU240627P9500": {
+    "cost": 1.03,
+    "name": "小米集团-W",
+    "source": "2023年度开仓交易",
+    "asset_type": "option",
+    "quantity": -10,
+    "multiplier": 1000
+  },
+  "MIU240327P10500": {
+    "cost": 1.01,
+    "name": "小米集团-W",
+    "source": "2023年度开仓交易",
+    "asset_type": "option",
+    "quantity": -10,
+    "multiplier": 1000
+  },
+  "TCH240327C400000": {
+    "cost": 24.69,
+    "name": "腾讯控股",
+    "source": "2023年度开仓交易",
+    "asset_type": "option",
+    "quantity": -1,
+    "multiplier": 100
+  },
+  "TCH240927C360000": {
+    "cost": 17.07,
+    "name": "腾讯控股",
+    "source": "2023年度开仓交易",
+    "asset_type": "option",
+    "quantity": -5,
+    "multiplier": 100
+  },
+  "MIU241230P13500": {
+    "cost": 1.045,
+    "name": "小米集团-W",
+    "source": "2023年度开仓交易",
+    "asset_type": "option",
+    "quantity": -20,
+    "multiplier": 1000
+  },
+  "TCH240627C430000": {
+    "cost": 23.54,
+    "name": "腾讯控股",
+    "source": "2023年度开仓交易",
+    "asset_type": "option",
+    "quantity": -1,
+    "multiplier": 100
+  },
+  "TCH240627C420000": {
+    "cost": 27.76,
+    "name": "腾讯控股",
+    "source": "2023年度开仓交易",
+    "asset_type": "option",
+    "quantity": -1,
+    "multiplier": 100
+  }
+}

@@ -1,0 +1,2969 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 隐私保护：禁止浏览器缓存页面内容 -->
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>富途证券 · 境外所得税计算工具</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        /* Animations */
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-slide-in { animation: slideIn 0.3s ease-out; }
+        @keyframes pulse-border { 0%, 100% { border-color: #3b82f6; } 50% { border-color: #93c5fd; } }
+        .pulse-border { animation: pulse-border 2s ease-in-out infinite; }
+
+        /* Step indicator */
+        .step-active { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; }
+        .step-done { background: linear-gradient(135deg, #22c55e, #16a34a); color: white; }
+        .step-pending { background: #e2e8f0; color: #64748b; }
+
+        /* Drag & drop zone */
+        .drop-zone { transition: all 0.3s ease; }
+        .drop-zone.dragover { border-color: #3b82f6; background: #eff6ff; transform: scale(1.01); }
+
+        /* Markdown report styling */
+        .md-report h1 { font-size: 1.5rem; font-weight: 700; margin: 1rem 0; color: #1e293b; }
+        .md-report h2 { font-size: 1.25rem; font-weight: 600; margin: 1.5rem 0 0.75rem; color: #1e40af; border-bottom: 2px solid #dbeafe; padding-bottom: 0.5rem; }
+        .md-report h3 { font-size: 1.1rem; font-weight: 600; margin: 1rem 0 0.5rem; color: #334155; }
+        .md-report p { margin: 0.5rem 0; line-height: 1.6; }
+        .md-report table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.85rem; }
+        .md-report th { background: #f1f5f9; padding: 8px 12px; text-align: left; font-weight: 600; border: 1px solid #e2e8f0; }
+        .md-report td { padding: 6px 12px; border: 1px solid #e2e8f0; }
+        .md-report tr:nth-child(even) { background: #f8fafc; }
+        .md-report tr:hover { background: #eff6ff; }
+        .md-report blockquote { border-left: 4px solid #3b82f6; padding: 0.5rem 1rem; background: #f0f9ff; margin: 0.75rem 0; color: #1e40af; }
+        .md-report strong { color: #1e293b; }
+        .md-report hr { border: none; border-top: 2px solid #e2e8f0; margin: 1.5rem 0; }
+        .md-report ol, .md-report ul { margin: 0.5rem 0; padding-left: 1.5rem; }
+        .md-report li { margin: 0.3rem 0; }
+
+        /* Loading overlay */
+        .loading-overlay {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(4px);
+        }
+
+        /* Toast notification */
+        .toast { transform: translateX(100%); transition: transform 0.3s ease; }
+        .toast.show { transform: translateX(0); }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a' }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Top Navbar -->
+    <nav class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-calculator text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-gray-900">富途证券 · 境外所得税计算</h1>
+                        <p class="text-xs text-gray-500">Futu Securities Tax Calculator</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-gray-500">
+                        计算年度: <span id="nav-year" class="font-semibold text-blue-600">{{ state.year }}</span>
+                    </span>
+                    <button onclick="resetSession()" class="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition" title="新建会话（清空所有数据，重新开始）">
+                        <i class="fas fa-redo-alt"></i>
+                    </button>
+                    <button onclick="showSettings()" class="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <!-- Step Progress -->
+        <div class="flex items-center justify-center mb-8 space-x-1 sm:space-x-3">
+            <div class="flex items-center" id="step-indicator-1">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-sm font-bold step-active cursor-pointer" onclick="showPanel('upload')">
+                    <i class="fas fa-file-excel"></i>
+                </div>
+                <span class="ml-1 sm:ml-2 text-xs sm:text-sm font-medium text-gray-700 hidden sm:inline">上传税表</span>
+            </div>
+            <div class="w-4 sm:w-10 h-0.5 bg-gray-300" id="step-line-1"></div>
+            <div class="flex items-center" id="step-indicator-2">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-sm font-bold step-pending cursor-pointer" onclick="showPanel('holdings')">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <span class="ml-1 sm:ml-2 text-xs sm:text-sm font-medium text-gray-400 hidden sm:inline">成本确认</span>
+            </div>
+            <div class="w-4 sm:w-10 h-0.5 bg-gray-300" id="step-line-2"></div>
+            <div class="flex items-center" id="step-indicator-3">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-sm font-bold step-pending cursor-pointer" onclick="showPanel('report')">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <span class="ml-1 sm:ml-2 text-xs sm:text-sm font-medium text-gray-400 hidden sm:inline">查看报告</span>
+            </div>
+        </div>
+
+        <!-- Panel: Upload Tax Forms -->
+        <div id="panel-upload" class="panel animate-slide-in">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="px-6 py-5 border-b border-gray-100">
+                    <h2 class="text-xl font-bold text-gray-900">
+                        <i class="fas fa-file-excel text-emerald-500 mr-2"></i>上传富途年度税务表
+                    </h2>
+                    <p class="text-sm text-gray-500 mt-1">请上传富途证券导出的年度税务报告Excel文件（.xlsx），<b>支持同时上传多个年度</b>。系统将自动解析交易数据并计算持仓成本。</p>
+                    <p class="text-sm text-gray-500 mt-1"><i class="fas fa-coins text-amber-500 mr-1"></i>也支持上传<b class="text-amber-600">股息表</b>（富途导出的股息/利息/其他收入表），系统将自动识别并整合到报告中。</p>
+                </div>
+                <div class="p-6">
+                    <!-- Drop zone for tax forms -->
+                    <div id="drop-zone" class="drop-zone border-2 border-dashed border-emerald-300 rounded-xl p-10 text-center cursor-pointer hover:border-emerald-500 hover:bg-emerald-50/50 transition-all"
+                         onclick="document.getElementById('tax-form-main-input').click()">
+                        <input type="file" id="tax-form-main-input" multiple accept=".xlsx,.xls" class="hidden" onchange="handleTaxFormMainSelect(event)">
+                        <div class="flex items-center justify-center space-x-4 mb-4">
+                            <i class="fas fa-file-excel text-5xl text-emerald-300"></i>
+                            <i class="fas fa-plus text-2xl text-gray-300"></i>
+                            <i class="fas fa-coins text-4xl text-amber-300"></i>
+                        </div>
+                        <p class="text-lg font-medium text-gray-600">拖拽税务表 / 股息表 Excel 到此处</p>
+                        <p class="text-sm text-gray-400 mt-1">或点击选择文件 · 系统自动识别税务表和股息表</p>
+                        <p class="text-xs text-gray-400 mt-3">支持 .xlsx / .xls 格式 · 多年份税务表自动计算跨年度持仓成本 · 股息表自动合并收入数据</p>
+                    </div>
+
+                    <!-- Upload progress -->
+                    <div id="upload-progress" class="hidden mt-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="flex-1 bg-gray-200 rounded-full h-2">
+                                <div id="upload-bar" class="bg-emerald-500 h-2 rounded-full transition-all" style="width: 0%"></div>
+                            </div>
+                            <span id="upload-text" class="text-sm text-gray-500">上传中...</span>
+                        </div>
+                    </div>
+
+                    <!-- Tax form file list -->
+                    <div id="file-list" class="mt-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-semibold text-gray-700">
+                                <i class="fas fa-folder-open text-emerald-500 mr-1"></i>
+                                已上传的税务表 (<span id="file-count">0</span>)
+                            </h3>
+                            <button onclick="clearAllTaxFormFiles()" class="text-xs text-red-400 hover:text-red-600 transition" title="清空所有文件">
+                                <i class="fas fa-trash mr-1"></i>清空全部
+                            </button>
+                        </div>
+                        <div id="file-list-body" class="space-y-2 max-h-60 overflow-y-auto">
+                            <!-- Dynamic file items -->
+                        </div>
+                    </div>
+
+                    <!-- Dividend file list -->
+                    <div id="dividend-file-list" class="mt-4 hidden">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-semibold text-gray-700">
+                                <i class="fas fa-coins text-amber-500 mr-1"></i>
+                                已上传的股息表 (<span id="dividend-file-count">0</span>)
+                            </h3>
+                        </div>
+                        <div id="dividend-file-list-body" class="space-y-2 max-h-40 overflow-y-auto">
+                            <!-- Dynamic dividend file items -->
+                        </div>
+                    </div>
+
+                    <!-- Year config -->
+                    <div class="mt-6 flex items-center space-x-4 p-4 bg-gray-50 rounded-xl">
+                        <label class="text-sm font-medium text-gray-700">计算年度:</label>
+                        <input type="number" id="config-year" value="{{ state.year }}" min="2020" max="2030"
+                               class="w-24 px-3 py-2 border border-gray-300 rounded-lg text-center font-semibold focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <label class="text-sm font-medium text-gray-700 ml-4">税率:</label>
+                        <select id="config-tax-rate" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <option value="0.20" selected>20% (中国大陆)</option>
+                            <option value="0.00">0% (香港/无税)</option>
+                            <option value="0.15">15%</option>
+                            <option value="0.10">10%</option>
+                        </select>
+                    </div>
+
+                    <!-- Parse progress -->
+                    <div id="parse-progress-container" class="hidden mt-6">
+                        <div class="p-5 bg-emerald-50 border border-emerald-200 rounded-xl">
+                            <div class="flex items-center justify-between mb-3">
+                                <h4 class="font-semibold text-emerald-800">
+                                    <i class="fas fa-cogs mr-1 animate-spin"></i>
+                                    <span id="parse-progress-title">正在解析税务表...</span>
+                                </h4>
+                                <span id="parse-progress-percent" class="text-sm font-bold text-emerald-600">0%</span>
+                            </div>
+                            <div class="w-full bg-emerald-200 rounded-full h-3 mb-2">
+                                <div id="parse-progress-bar" class="bg-gradient-to-r from-emerald-500 to-emerald-600 h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                            <div id="parse-progress-detail" class="text-sm text-emerald-700 mt-2">
+                                <p id="parse-progress-msg">准备中...</p>
+                            </div>
+                            <div id="parse-progress-files" class="mt-3 space-y-1 max-h-40 overflow-y-auto text-xs">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action buttons -->
+                    <div class="mt-6 flex justify-end items-center">
+                        <button onclick="goNextFromUpload()" id="btn-next-upload"
+                                class="px-6 py-3 bg-emerald-600 text-white font-medium rounded-xl hover:bg-emerald-700 transition shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
+                            下一步 <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+
+                    <!-- Extract result -->
+                    <div id="extract-result" class="hidden mt-4 p-4 bg-green-50 border border-green-200 rounded-xl animate-slide-in">
+                        <h4 class="font-semibold text-green-800"><i class="fas fa-check-circle mr-1"></i>解析完成</h4>
+                        <div id="extract-summary" class="text-sm text-green-700 mt-2"></div>
+                    </div>
+
+                    <!-- PDF to Tax Form helper -->
+                    <div class="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-xl">
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-file-pdf text-blue-500 mt-0.5 text-lg"></i>
+                            <div class="flex-1">
+                                <p class="font-semibold text-blue-800 mb-1">
+                                    <i class="fas fa-magic mr-1"></i>没有税务表？从PDF月结单生成
+                                </p>
+                                <p class="text-sm text-blue-700 mb-3">
+                                    如果你还没有富途导出的税务表，可以上传月结单PDF，系统会自动解析并生成兼容格式的Excel税务表供你下载使用。
+                                </p>
+
+                                <!-- 步骤1: 拖放上传PDF -->
+                                <div id="pdf-helper-dropzone"
+                                     class="border-2 border-dashed border-blue-300 rounded-xl p-6 text-center cursor-pointer transition-all duration-200 hover:border-blue-500 hover:bg-blue-100/50"
+                                     ondragover="onPdfHelperDragOver(event)"
+                                     ondragleave="onPdfHelperDragLeave(event)"
+                                     ondrop="onPdfHelperDrop(event)"
+                                     onclick="document.getElementById('pdf-helper-input').click()">
+                                    <input type="file" accept=".pdf" class="hidden" id="pdf-helper-input" multiple onchange="handlePdfHelperFiles(this.files)">
+                                    <div id="pdf-helper-content">
+                                        <i class="fas fa-file-pdf text-3xl text-blue-400 mb-2"></i>
+                                        <p class="text-sm font-medium text-blue-700">拖放PDF月结单到这里，或点击选择文件</p>
+                                        <p class="text-xs text-blue-400 mt-1">支持同时上传多个月份的月结单</p>
+                                    </div>
+                                    <div id="pdf-helper-uploading" class="hidden">
+                                        <i class="fas fa-cloud-upload-alt text-2xl text-blue-500 mb-2 animate-bounce"></i>
+                                        <p class="text-sm font-medium text-blue-700">正在上传文件...</p>
+                                    </div>
+                                </div>
+
+                                <!-- 已上传的PDF文件列表 -->
+                                <div id="pdf-helper-file-list" class="hidden mt-3 space-y-1"></div>
+
+                                <!-- 步骤2: 生成按钮 -->
+                                <div id="pdf-helper-generate-section" class="hidden mt-4">
+                                    <div class="flex items-center justify-between">
+                                        <p class="text-sm text-blue-700">
+                                            <i class="fas fa-info-circle mr-1"></i>
+                                            已上传 <span id="pdf-helper-file-count" class="font-bold">0</span> 个PDF文件，点击按钮开始生成税务表和股息表
+                                        </p>
+                                        <button id="pdf-helper-generate-btn"
+                                                onclick="startGenerateTaxFormFromPdf()"
+                                                class="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 text-sm font-semibold shadow-md hover:shadow-lg transform hover:scale-[1.02] flex items-center space-x-2">
+                                            <i class="fas fa-cogs"></i>
+                                            <span>开始生成税务表 & 股息表</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- 步骤3: 详细进度面板 -->
+                                <div id="pdf-helper-progress-panel" class="hidden mt-4 bg-white/80 border border-blue-200 rounded-xl overflow-hidden">
+                                    <!-- 顶部进度条 -->
+                                    <div class="p-4 border-b border-blue-100">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <div class="flex items-center space-x-2">
+                                                <i id="pdf-helper-progress-icon" class="fas fa-spinner fa-spin text-blue-600"></i>
+                                                <span id="pdf-helper-progress-phase" class="text-sm font-semibold text-blue-800">准备中...</span>
+                                            </div>
+                                            <span id="pdf-helper-progress-percent" class="text-sm font-mono text-blue-600">0%</span>
+                                        </div>
+                                        <div class="w-full bg-blue-100 rounded-full h-2.5 overflow-hidden">
+                                            <div id="pdf-helper-progress-bar" class="bg-gradient-to-r from-blue-500 to-indigo-500 h-2.5 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                                        </div>
+                                        <p id="pdf-helper-progress-message" class="text-xs text-blue-500 mt-2">等待开始...</p>
+                                    </div>
+
+                                    <!-- 文件解析明细 -->
+                                    <div class="p-4 max-h-48 overflow-y-auto">
+                                        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+                                            <i class="fas fa-list-ul mr-1"></i>解析明细
+                                        </p>
+                                        <div id="pdf-helper-file-progress" class="space-y-1.5"></div>
+                                    </div>
+                                </div>
+
+                                <!-- 状态消息 -->
+                                <span id="pdf-helper-status" class="text-sm text-blue-600 mt-2 block"></span>
+
+                                <!-- 生成结果 -->
+                                <div id="pdf-helper-result" class="hidden mt-4 space-y-3">
+                                    <!-- 税务表结果 -->
+                                    <div class="p-3 bg-green-50 border border-green-200 rounded-lg">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <p class="text-sm font-semibold text-green-800"><i class="fas fa-check-circle mr-1"></i>税务表已生成</p>
+                                                <p id="pdf-helper-result-info" class="text-xs text-green-600 mt-1"></p>
+                                            </div>
+                                            <button onclick="downloadGeneratedTaxForm()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition text-sm font-medium">
+                                                <i class="fas fa-download mr-1"></i>下载税务表
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <!-- 股息表结果 -->
+                                    <div id="pdf-helper-dividend-result" class="hidden p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <p class="text-sm font-semibold text-amber-800"><i class="fas fa-coins mr-1"></i>股息表已生成</p>
+                                                <p id="pdf-helper-dividend-info" class="text-xs text-amber-600 mt-1"></p>
+                                            </div>
+                                            <button onclick="downloadGeneratedDividend()" class="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition text-sm font-medium">
+                                                <i class="fas fa-download mr-1"></i>下载股息表
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel: Holdings Cost Confirmation (includes IPO section) -->
+        <div id="panel-holdings" class="panel hidden animate-slide-in">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="px-6 py-5 border-b border-gray-100">
+                    <h2 class="text-xl font-bold text-gray-900">
+                        <i class="fas fa-wallet text-amber-500 mr-2"></i>成本确认
+                    </h2>
+                    <p class="text-sm text-gray-500 mt-1">
+                        确认IPO发行价和期初持仓成本。系统已根据上传的税务表<span class="text-blue-500 font-semibold">自动计算</span>了持仓的买入均价。
+                    </p>
+                </div>
+                <div class="p-6">
+
+                    <!-- ============================================ -->
+                    <!-- IPO Section (integrated into cost confirmation) -->
+                    <!-- ============================================ -->
+                    <div id="ipo-section" class="mb-8">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-base font-semibold text-gray-800">
+                                <i class="fas fa-search-dollar text-emerald-500 mr-1"></i>IPO发行价
+                                <span class="text-xs text-gray-400 font-normal ml-2">（自动检测当年新股，确认发行价格作为认购成本）</span>
+                            </h3>
+                            <button onclick="toggleIPOSection()" id="btn-toggle-ipo" class="text-sm text-gray-400 hover:text-gray-600">
+                                <i id="ipo-toggle-icon" class="fas fa-chevron-up"></i>
+                            </button>
+                        </div>
+                        <div id="ipo-section-body">
+                            <!-- Auto detect progress indicator -->
+                            <div id="ipo-auto-progress" class="mb-4">
+                                <div id="ipo-auto-progress-box" class="p-3 bg-blue-50 border border-blue-200 rounded-xl">
+                                    <div class="flex items-center mb-2">
+                                        <span id="ipo-auto-progress-icon" class="text-sm font-semibold text-blue-800">
+                                            <i class="fas fa-spinner fa-spin mr-1"></i>
+                                            <span id="ipo-auto-progress-text">正在自动检测IPO股票...</span>
+                                        </span>
+                                    </div>
+                                    <div class="w-full bg-blue-200 rounded-full h-2">
+                                        <div id="ipo-auto-progress-bar" class="bg-gradient-to-r from-blue-500 to-blue-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Action buttons -->
+                            <div class="flex items-center space-x-3 mb-4">
+                                <button onclick="fetchAllIPOPrices()" id="btn-fetch-all"
+                                        class="px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-xs font-medium">
+                                    <i class="fas fa-cloud-download-alt mr-1"></i>一键获取所有发行价
+                                </button>
+                                <button onclick="confirmAllIPO()" id="btn-confirm-ipo"
+                                        class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition text-xs font-medium">
+                                    <i class="fas fa-check-double mr-1"></i>确认IPO价格
+                                </button>
+                            </div>
+
+                            <!-- IPO stock table -->
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm" id="ipo-table">
+                                    <thead>
+                                        <tr class="bg-gray-50">
+                                            <th class="px-4 py-3 text-left font-semibold text-gray-700">股票代码</th>
+                                            <th class="px-4 py-3 text-left font-semibold text-gray-700">公司名称</th>
+                                            <th class="px-4 py-3 text-left font-semibold text-gray-700">发行价(HKD)</th>
+                                            <th class="px-4 py-3 text-left font-semibold text-gray-700">数据来源</th>
+                                            <th class="px-4 py-3 text-left font-semibold text-gray-700">状态</th>
+                                            <th class="px-4 py-3 text-center font-semibold text-gray-700">操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="ipo-table-body">
+                                        <tr>
+                                            <td colspan="6" class="px-4 py-8 text-center text-gray-400">
+                                                <i class="fas fa-spinner fa-spin mr-1"></i>正在自动检测IPO股票...
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Manual add -->
+                            <div class="mt-4 p-3 bg-gray-50 rounded-xl">
+                                <h4 class="text-xs font-semibold text-gray-700 mb-2">手动添加IPO</h4>
+                                <div class="flex items-center space-x-2">
+                                    <input type="text" id="manual-code" placeholder="股票代码" class="w-24 px-2 py-1.5 border rounded-lg text-xs">
+                                    <input type="text" id="manual-name" placeholder="公司名称" class="w-28 px-2 py-1.5 border rounded-lg text-xs">
+                                    <input type="number" id="manual-price" placeholder="发行价" step="0.01" class="w-24 px-2 py-1.5 border rounded-lg text-xs">
+                                    <button onclick="addManualIPO()" class="px-3 py-1.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 text-xs">
+                                        <i class="fas fa-plus mr-1"></i>添加
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="border-gray-200 mb-6">
+
+                    <!-- ============================================ -->
+                    <!-- Holdings Cost Section -->
+                    <!-- ============================================ -->
+
+                    <!-- Info banner -->
+                    <div class="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-xl">
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-info-circle text-blue-500 mt-0.5"></i>
+                            <div class="text-sm text-blue-800 flex-1">
+                                <p class="font-semibold mb-1">成本已自动计算</p>
+                                <p>系统根据上传的多年税务表数据，使用<b>跨年度加权平均法</b>自动计算了期初持仓的买入成本。</p>
+                                <p class="mt-1">标记为<span class="text-amber-600 font-semibold">「待确认」</span>的持仓表示未匹配到交易数据，成本为月结单市价（上年末收盘价），建议手动修改为真实买入均价。</p>
+                            </div>
+                            <button onclick="showCostDetailModal()" class="flex-shrink-0 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-xs font-medium whitespace-nowrap">
+                                <i class="fas fa-search-dollar mr-1"></i>成本核算详情
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Auto load progress indicator -->
+                    <div id="holdings-auto-progress" class="mb-6">
+                        <div id="holdings-auto-progress-box" class="p-4 bg-blue-50 border border-blue-200 rounded-xl">
+                            <div class="flex items-center mb-2">
+                                <span id="holdings-auto-progress-icon" class="text-sm font-semibold text-blue-800">
+                                    <i id="holdings-auto-progress-i" class="fas fa-spinner fa-spin mr-1"></i>
+                                    <span id="holdings-auto-progress-text">正在自动加载期初持仓...</span>
+                                </span>
+                            </div>
+                            <div class="w-full bg-blue-200 rounded-full h-2">
+                                <div id="holdings-auto-progress-bar" class="bg-gradient-to-r from-blue-500 to-blue-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-3 mb-6">
+                        <span id="holdings-status" class="text-sm text-gray-400"></span>
+                    </div>
+
+                    <!-- Holdings table -->
+                    <div class="overflow-x-auto">
+                        <h3 class="text-base font-semibold text-gray-800 mb-3">
+                            <i class="fas fa-chart-line text-blue-500 mr-1"></i>股票持仓
+                        </h3>
+                        <table class="w-full text-sm" id="holdings-table">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="px-4 py-3 text-left font-semibold text-gray-700">股票代码</th>
+                                    <th class="px-4 py-3 text-left font-semibold text-gray-700">名称</th>
+                                    <th class="px-4 py-3 text-right font-semibold text-gray-700">持仓数量</th>
+                                    <th class="px-4 py-3 text-right font-semibold text-gray-700">
+                                        月结单市价
+                                        <span class="text-xs text-gray-400 block font-normal">（上年末收盘价）</span>
+                                    </th>
+                                    <th class="px-4 py-3 text-center font-semibold text-gray-700">
+                                        <span class="text-amber-600">你的成本价</span>
+                                        <span class="text-xs text-gray-400 block font-normal">（真实买入均价）</span>
+                                    </th>
+                                    <th class="px-4 py-3 text-right font-semibold text-gray-700">成本差异</th>
+                                    <th class="px-4 py-3 text-center font-semibold text-gray-700">状态</th>
+                                </tr>
+                            </thead>
+                            <tbody id="holdings-table-body">
+                                <tr>
+                                    <td colspan="7" class="px-4 py-8 text-center text-gray-400">
+                                        <i class="fas fa-spinner fa-spin mr-1"></i>正在自动加载期初持仓...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Option Holdings table -->
+                    <div id="option-holdings-section" class="overflow-x-auto mt-8 hidden">
+                        <h3 class="text-base font-semibold text-gray-800 mb-3">
+                            <i class="fas fa-exchange-alt text-purple-500 mr-1"></i>期权持仓
+                            <span class="text-xs text-gray-400 font-normal ml-2">（期初持仓的期权也需要确认成本价以准确计算盈亏）</span>
+                        </h3>
+                        <div class="mb-3 p-3 bg-purple-50 border border-purple-200 rounded-lg text-sm text-purple-700">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            <strong>说明：</strong>月结单上的期权价格是上年末收盘市价，并非你的开仓权利金。
+                            对于<b>多头（买入）</b>期权，成本价应为你当初买入时支付的权利金单价；
+                            对于<b>空头（卖出）</b>期权，成本价应为你当初卖出时收取的权利金单价。
+                        </div>
+                        <table class="w-full text-sm" id="option-holdings-table">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="px-4 py-3 text-left font-semibold text-gray-700">期权代码</th>
+                                    <th class="px-4 py-3 text-left font-semibold text-gray-700">名称</th>
+                                    <th class="px-4 py-3 text-center font-semibold text-gray-700">方向</th>
+                                    <th class="px-4 py-3 text-right font-semibold text-gray-700">张数</th>
+                                    <th class="px-4 py-3 text-right font-semibold text-gray-700">乘数</th>
+                                    <th class="px-4 py-3 text-right font-semibold text-gray-700">
+                                        月结单价格
+                                        <span class="text-xs text-gray-400 block font-normal">（上年末市价）</span>
+                                    </th>
+                                    <th class="px-4 py-3 text-center font-semibold text-gray-700">
+                                        <span class="text-purple-600">你的成本价</span>
+                                        <span class="text-xs text-gray-400 block font-normal">（开仓权利金单价）</span>
+                                    </th>
+                                    <th class="px-4 py-3 text-right font-semibold text-gray-700">期初成本市值</th>
+                                    <th class="px-4 py-3 text-center font-semibold text-gray-700">状态</th>
+                                </tr>
+                            </thead>
+                            <tbody id="option-holdings-table-body">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- RSU Holdings table -->
+                    <div id="rsu-holdings-section" class="overflow-x-auto mt-8 hidden">
+                        <h3 class="text-base font-semibold text-gray-800 mb-3">
+                            <i class="fas fa-gift text-orange-500 mr-1"></i>RSU 归属记录
+                            <span class="text-xs text-gray-400 font-normal ml-2">（年内有RSU归属的股票，请确认每次归属时的公允市价作为成本价）</span>
+                        </h3>
+                        <div class="mb-3 p-3 bg-orange-50 border border-orange-200 rounded-lg text-sm text-orange-700">
+                            <i class="fas fa-exclamation-triangle mr-1"></i>
+                            <strong>重要：</strong>系统检测到您在当年有<b>RSU限制性股票归属</b>。
+                            每次RSU归属等同于以<b>归属日的公允市价（FMV）</b>买入股票。
+                            请填写每次归属时的实际FMV价格，这将直接影响卖出时的资本利得计算。
+                            <br>
+                            <span class="text-xs text-orange-500">💡 归属价格通常可以在公司的RSU归属确认信、Workday或股票管理平台中找到。"参考价"仅为同日交易均价，供参考。</span>
+                        </div>
+                        <table class="w-full text-sm" id="rsu-holdings-table">
+                            <thead>
+                                <tr class="bg-orange-50">
+                                    <th class="px-4 py-3 text-left font-semibold text-gray-700">股票代码</th>
+                                    <th class="px-4 py-3 text-left font-semibold text-gray-700">名称</th>
+                                    <th class="px-4 py-3 text-center font-semibold text-gray-700">归属日期</th>
+                                    <th class="px-4 py-3 text-right font-semibold text-gray-700">
+                                        归属数量
+                                        <span class="text-xs text-gray-400 block font-normal">（净获得股数）</span>
+                                    </th>
+                                    <th class="px-4 py-3 text-right font-semibold text-gray-700">
+                                        税股扣除
+                                        <span class="text-xs text-gray-400 block font-normal">（代扣代缴）</span>
+                                    </th>
+                                    <th class="px-4 py-3 text-right font-semibold text-gray-700">
+                                        参考价
+                                        <span class="text-xs text-gray-400 block font-normal">（同日交易均价）</span>
+                                    </th>
+                                    <th class="px-4 py-3 text-center font-semibold text-gray-700">
+                                        <span class="text-orange-600">归属价格(FMV)</span>
+                                        <span class="text-xs text-gray-400 block font-normal">（公允市价）</span>
+                                    </th>
+                                    <th class="px-4 py-3 text-right font-semibold text-gray-700">归属总价值</th>
+                                    <th class="px-4 py-3 text-center font-semibold text-gray-700">状态</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rsu-holdings-table-body">
+                            </tbody>
+                        </table>
+                        <!-- RSU汇总 -->
+                        <div id="rsu-summary" class="mt-3 p-3 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-600 hidden">
+                        </div>
+                    </div>
+
+                    <!-- Tip -->
+                    <div class="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700">
+                        <i class="fas fa-lightbulb mr-1"></i>
+                        <strong>提示：</strong>如果你的持仓来源于RSU归属，成本价应填写归属时的公允市价。如果是分批买入，填写你的加权平均买入价格。
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="mt-6 flex justify-between items-center">
+                        <button onclick="showPanel('upload')" class="px-4 py-2 text-gray-500 hover:text-gray-700 font-medium transition">
+                            <i class="fas fa-arrow-left mr-1"></i>上一步
+                        </button>
+                        <div class="flex items-center space-x-3">
+                            <button onclick="confirmAllHoldings()" id="btn-confirm-holdings"
+                                    class="px-5 py-2.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                                <i class="fas fa-check-double mr-1"></i>全部确认
+                            </button>
+                            <button onclick="goNextFromHoldings()" id="btn-next-holdings"
+                                    class="px-5 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed" disabled title="请先点击全部确认">
+                                下一步 <i class="fas fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel: Report -->
+        <div id="panel-report" class="panel hidden animate-slide-in">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="px-6 py-5 border-b border-gray-100 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-900">
+                            <i class="fas fa-file-alt text-green-500 mr-2"></i>税务报告
+                        </h2>
+                        <p class="text-sm text-gray-500 mt-1">完整的年度资产利得税计算报告</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="downloadReport()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium transition">
+                            <i class="fas fa-download mr-1"></i>下载 Markdown
+                        </button>
+                        <button onclick="showPanel('holdings')" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm transition">
+                            <i class="fas fa-arrow-left mr-1"></i>返回
+                        </button>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div id="report-content" class="md-report prose max-w-none">
+                        <p class="text-gray-400 text-center py-8">
+                            <i class="fas fa-file-alt text-4xl mb-3 block"></i>
+                            报告尚未生成。请先完成前面的步骤。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+    <!-- Loading overlay -->
+    <div id="loading-overlay" class="fixed inset-0 loading-overlay z-50 hidden flex items-center justify-center">
+        <div class="text-center">
+            <div class="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mx-auto"></div>
+            <p id="loading-text" class="mt-4 text-lg font-medium text-gray-700">处理中...</p>
+            <p id="loading-subtext" class="text-sm text-gray-500 mt-1"></p>
+        </div>
+    </div>
+
+    <!-- Toast container -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 space-y-2"></div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 animate-slide-in">
+            <div class="px-6 py-4 border-b flex justify-between items-center">
+                <h3 class="text-lg font-bold"><i class="fas fa-cog text-gray-400 mr-2"></i>设置</h3>
+                <button onclick="hideSettings()" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="text-sm font-medium text-gray-700">计算年度</label>
+                    <input type="number" id="settings-year" value="{{ state.year }}" min="2020" max="2030"
+                           class="mt-1 w-full px-3 py-2 border rounded-lg">
+                </div>
+                <div>
+                    <label class="text-sm font-medium text-gray-700">税率</label>
+                    <select id="settings-tax-rate" class="mt-1 w-full px-3 py-2 border rounded-lg">
+                        <option value="0.20" selected>20% (中国大陆境外所得)</option>
+                        <option value="0.00">0% (香港/无资本利得税)</option>
+                        <option value="0.15">15%</option>
+                        <option value="0.10">10%</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-sm font-medium text-gray-700">期初成本方法</label>
+                    <select id="settings-cost-method" class="mt-1 w-full px-3 py-2 border rounded-lg">
+                        <option value="market_price" selected>市场收盘价</option>
+                        <option value="manual">手动指定</option>
+                    </select>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t flex justify-end space-x-3">
+                <button onclick="hideSettings()" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 text-sm">取消</button>
+                <button onclick="applySettings()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cost Calculation Detail Modal -->
+    <div id="cost-detail-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-4xl mx-4 max-h-[85vh] flex flex-col animate-slide-in">
+            <div class="px-6 py-4 border-b flex justify-between items-center flex-shrink-0">
+                <h3 class="text-lg font-bold"><i class="fas fa-search-dollar text-blue-500 mr-2"></i>成本核算详情</h3>
+                <button onclick="hideCostDetailModal()" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1">
+                <div id="cost-detail-loading" class="text-center py-8">
+                    <i class="fas fa-spinner fa-spin text-3xl text-blue-400 mb-3"></i>
+                    <p class="text-gray-500">正在加载成本核算数据...</p>
+                </div>
+                <div id="cost-detail-content" class="hidden">
+                    <!-- 说明 -->
+                    <div class="mb-4 p-3 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-600">
+                        <i class="fas fa-lightbulb text-amber-400 mr-1"></i>
+                        以下展示了系统如何根据上传的多年税务表数据，通过<b>买入交易加权平均</b>计算每只股票/期权的持仓成本。
+                        每只股票可能有多个成本来源（如不同年份的买入交易），系统会自动推荐最佳成本。
+                    </div>
+                    <!-- 股票成本详情 -->
+                    <div id="cost-detail-stocks" class="mb-6">
+                        <h4 class="text-base font-semibold text-gray-800 mb-3">
+                            <i class="fas fa-chart-line text-blue-500 mr-1"></i>股票持仓成本核算
+                        </h4>
+                        <div id="cost-detail-stocks-body"></div>
+                    </div>
+                    <!-- 期权成本详情 -->
+                    <div id="cost-detail-options" class="mb-4">
+                        <h4 class="text-base font-semibold text-gray-800 mb-3">
+                            <i class="fas fa-layer-group text-purple-500 mr-1"></i>期权持仓成本核算
+                        </h4>
+                        <div id="cost-detail-options-body"></div>
+                    </div>
+                </div>
+                <div id="cost-detail-error" class="hidden text-center py-8">
+                    <i class="fas fa-exclamation-circle text-3xl text-red-400 mb-3"></i>
+                    <p id="cost-detail-error-text" class="text-red-600"></p>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t flex justify-end flex-shrink-0">
+                <button onclick="hideCostDetailModal()" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 text-sm font-medium">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // ================================================================
+    // Global State
+    // ================================================================
+    let currentPanel = 'upload';
+    let ipoData = {};  // {code: {price, name, source, status}}
+    let extractedIPOCodes = [];
+    let lastSyncedYear = '{{ state.year }}';  // 跟踪当前同步的年份
+
+    // ================================================================
+    // Panel Navigation
+    // ================================================================
+    let ipoConfirmed = false; // Track whether user has confirmed IPO prices
+    let holdingsConfirmed = false; // Track whether user has confirmed holdings costs
+
+    function showPanel(name) {
+        // 切换面板前，同步年份到所有UI元素和后端
+        syncYearToAll();
+
+        document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+        const panel = document.getElementById('panel-' + name);
+        if (panel) {
+            panel.classList.remove('hidden');
+            currentPanel = name;
+        }
+        updateStepIndicators();
+
+        // 进入成本确认面板时，同时自动执行IPO检测和持仓加载
+        if (name === 'holdings') {
+            autoDetectAndFetchIPO();
+            autoLoadInitHoldings();
+        }
+    }
+
+    // 同步年份配置到所有UI元素和后端
+    function syncYearToAll() {
+        const year = document.getElementById('config-year').value;
+        const rate = document.getElementById('config-tax-rate').value;
+
+        // 同步到页面上所有显示年份的元素
+        document.getElementById('nav-year').textContent = year;
+        document.getElementById('settings-year').value = year;
+
+        // 如果年份变了，清除旧数据 UI
+        if (year !== lastSyncedYear) {
+            lastSyncedYear = year;
+            clearCachedResultsUI();
+        }
+
+        // 同步到后端 config
+        fetch('/api/config', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ year: parseInt(year), tax_rate: parseFloat(rate) })
+        }).catch(() => {});
+    }
+
+    function updateStepIndicators() {
+        const steps = ['upload', 'holdings', 'report'];
+        const idx = steps.indexOf(currentPanel);
+        for (let i = 0; i < 3; i++) {
+            const circle = document.querySelector(`#step-indicator-${i+1} div`);
+            const text = document.querySelector(`#step-indicator-${i+1} span`);
+            circle.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-sm font-bold cursor-pointer ' +
+                (i === idx ? 'step-active' : (i < idx ? 'step-done' : 'step-pending'));
+            if (text) text.className = 'ml-1 sm:ml-2 text-xs sm:text-sm font-medium hidden sm:inline ' +
+                (i === idx ? 'text-blue-600' : (i < idx ? 'text-green-600' : 'text-gray-400'));
+            if (i < 2) {
+                const line = document.getElementById(`step-line-${i+1}`);
+                line.className = 'w-4 sm:w-10 h-0.5 ' + (i < idx ? 'bg-green-400' : 'bg-gray-300');
+            }
+        }
+    }
+
+    // ================================================================
+    // Toast Notifications
+    // ================================================================
+    function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const colors = {
+            success: 'bg-green-500', error: 'bg-red-500',
+            info: 'bg-blue-500', warning: 'bg-yellow-500'
+        };
+        const icons = {
+            success: 'check-circle', error: 'exclamation-circle',
+            info: 'info-circle', warning: 'exclamation-triangle'
+        };
+        const toast = document.createElement('div');
+        toast.className = `toast text-white px-4 py-3 rounded-lg shadow-lg flex items-center space-x-2 ${colors[type]}`;
+        toast.innerHTML = `<i class="fas fa-${icons[type]}"></i><span class="text-sm">${message}</span>`;
+        container.appendChild(toast);
+        requestAnimationFrame(() => toast.classList.add('show'));
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    // ================================================================
+    // Loading
+    // ================================================================
+    function showLoading(text, subtext = '') {
+        document.getElementById('loading-text').textContent = text;
+        document.getElementById('loading-subtext').textContent = subtext;
+        document.getElementById('loading-overlay').classList.remove('hidden');
+    }
+    function hideLoading() {
+        document.getElementById('loading-overlay').classList.add('hidden');
+    }
+
+    // ================================================================
+    // Reset Session (新建会话)
+    // ================================================================
+    function resetSession() {
+        if (!confirm('确定要新建会话吗？\n\n这将清空当前所有已上传的文件、IPO价格、持仓成本和计算结果，从头开始。')) {
+            return;
+        }
+        fetch('/api/reset-session', { method: 'POST' })
+        .then(r => r.json())
+        .then(d => {
+            if (d.success) {
+                showToast('已创建新会话，页面即将刷新...', 'success');
+                setTimeout(() => { window.location.reload(); }, 800);
+            } else {
+                showToast('重置失败: ' + (d.error || ''), 'error');
+            }
+        })
+        .catch(err => {
+            showToast('请求失败: ' + err, 'error');
+        });
+    }
+
+    // ================================================================
+    // Settings
+    // ================================================================
+    function showSettings() { document.getElementById('settings-modal').classList.remove('hidden'); }
+    function hideSettings() { document.getElementById('settings-modal').classList.add('hidden'); }
+    function applySettings() {
+        const year = document.getElementById('settings-year').value;
+        const rate = document.getElementById('settings-tax-rate').value;
+        const method = document.getElementById('settings-cost-method').value;
+
+        fetch('/api/config', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ year: parseInt(year), tax_rate: parseFloat(rate), init_cost_method: method })
+        })
+        .then(r => r.json())
+        .then(d => {
+            if (d.success) {
+                // 同步到所有 UI 元素
+                document.getElementById('nav-year').textContent = year;
+                document.getElementById('config-year').value = year;
+                // 同步税率选择
+                document.getElementById('config-tax-rate').value = rate;
+
+                // 如果年份变了，清除旧数据
+                if (year !== lastSyncedYear) {
+                    lastSyncedYear = year;
+                    clearCachedResultsUI();
+                    showToast(`已切换到 ${year} 年度，缓存已清除`, 'info');
+                }
+
+                showToast('设置已保存', 'success');
+                hideSettings();
+            }
+        });
+    }
+
+    // ================================================================
+    // File Upload (Tax Forms - Main Flow)
+    // ================================================================
+    const dropZone = document.getElementById('drop-zone');
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        if (e.dataTransfer.files.length > 0) uploadTaxFormFiles(e.dataTransfer.files);
+    });
+
+    function handleTaxFormMainSelect(event) {
+        uploadTaxFormFiles(event.target.files);
+    }
+
+    function uploadTaxFormFiles(files) {
+        const formData = new FormData();
+        let validCount = 0;
+        for (let f of files) {
+            const ext = f.name.toLowerCase().split('.').pop();
+            if (ext === 'xlsx' || ext === 'xls') {
+                formData.append('files', f);
+                validCount++;
+            }
+        }
+        if (validCount === 0) {
+            showToast('请选择Excel格式的文件(.xlsx/.xls)', 'warning');
+            return;
+        }
+
+        document.getElementById('upload-progress').classList.remove('hidden');
+        document.getElementById('upload-bar').style.width = '30%';
+        document.getElementById('upload-text').textContent = `上传 ${validCount} 个文件...`;
+
+        fetch('/api/upload-tax-form', { method: 'POST', body: formData })
+        .then(r => r.json())
+        .then(d => {
+            document.getElementById('upload-bar').style.width = '100%';
+            if (d.success) {
+                document.getElementById('upload-text').textContent = `已上传 ${d.total} 个文件`;
+                // 构建上传成功提示信息
+                let toastMsg = '';
+                if (d.tax_count > 0 && d.dividend_count > 0) {
+                    toastMsg = `成功上传 ${d.tax_count} 个税务表 + ${d.dividend_count} 个股息表`;
+                } else if (d.dividend_count > 0) {
+                    toastMsg = `成功上传 ${d.dividend_count} 个股息表`;
+                } else {
+                    toastMsg = `成功上传 ${d.total} 个税务表文件`;
+                }
+                showToast(toastMsg, 'success');
+                loadTaxFormFileList();
+            } else {
+                showToast('上传失败: ' + (d.error || ''), 'error');
+            }
+            setTimeout(() => document.getElementById('upload-progress').classList.add('hidden'), 2000);
+        })
+        .catch(err => {
+            showToast('上传出错: ' + err, 'error');
+            document.getElementById('upload-progress').classList.add('hidden');
+        });
+    }
+
+    function loadTaxFormFileList() {
+        fetch('/api/uploaded-tax-forms')
+        .then(r => r.json())
+        .then(d => {
+            // === 税务表文件 ===
+            const body = document.getElementById('file-list-body');
+            document.getElementById('file-count').textContent = d.files.length;
+            if (d.files.length === 0) {
+                body.innerHTML = '<p class="text-sm text-gray-400 py-3 text-center">暂无上传的税务表</p>';
+            } else {
+                body.innerHTML = '';
+                d.files.forEach(f => {
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition';
+                    
+                    const info = document.createElement('div');
+                    info.className = 'flex items-center space-x-3';
+                    info.innerHTML = '<i class="fas fa-file-excel text-emerald-500 text-lg"></i>';
+                    
+                    const textDiv = document.createElement('div');
+                    const nameP = document.createElement('p');
+                    nameP.className = 'text-sm font-medium text-gray-800';
+                    nameP.textContent = f.name;
+                    const metaP = document.createElement('p');
+                    metaP.className = 'text-xs text-gray-400';
+                    metaP.textContent = (f.size / 1024).toFixed(1) + ' KB · ' + f.modified;
+                    textDiv.appendChild(nameP);
+                    textDiv.appendChild(metaP);
+                    info.appendChild(textDiv);
+                    
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'text-gray-400 hover:text-red-500 transition';
+                    delBtn.title = '删除';
+                    delBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+                    delBtn.addEventListener('click', () => deleteTaxFormFile(f.name, 'tax_form'));
+                    
+                    row.appendChild(info);
+                    row.appendChild(delBtn);
+                    body.appendChild(row);
+                });
+            }
+
+            // === 股息表文件 ===
+            const dividendFiles = d.dividend_files || [];
+            const dividendContainer = document.getElementById('dividend-file-list');
+            const dividendBody = document.getElementById('dividend-file-list-body');
+            document.getElementById('dividend-file-count').textContent = dividendFiles.length;
+
+            if (dividendFiles.length === 0) {
+                dividendContainer.classList.add('hidden');
+            } else {
+                dividendContainer.classList.remove('hidden');
+                dividendBody.innerHTML = '';
+                dividendFiles.forEach(f => {
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between p-3 bg-amber-50 rounded-lg hover:bg-amber-100 transition';
+                    
+                    const info = document.createElement('div');
+                    info.className = 'flex items-center space-x-3';
+                    info.innerHTML = '<i class="fas fa-coins text-amber-500 text-lg"></i>';
+                    
+                    const textDiv = document.createElement('div');
+                    const nameP = document.createElement('p');
+                    nameP.className = 'text-sm font-medium text-gray-800';
+                    nameP.textContent = f.name;
+                    const metaP = document.createElement('p');
+                    metaP.className = 'text-xs text-gray-400';
+                    metaP.textContent = (f.size / 1024).toFixed(1) + ' KB · ' + f.modified + ' · 股息表';
+                    textDiv.appendChild(nameP);
+                    textDiv.appendChild(metaP);
+                    info.appendChild(textDiv);
+                    
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'text-gray-400 hover:text-red-500 transition';
+                    delBtn.title = '删除';
+                    delBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+                    delBtn.addEventListener('click', () => deleteTaxFormFile(f.name, 'dividend'));
+                    
+                    row.appendChild(info);
+                    row.appendChild(delBtn);
+                    body.appendChild(row);
+                    dividendBody.appendChild(row);
+                });
+            }
+        });
+    }
+
+    function deleteTaxFormFile(name, fileType) {
+        const typeLabel = fileType === 'dividend' ? '股息表' : '税务表';
+        if (!confirm(`确定要删除该${typeLabel}文件吗？\n` + name)) return;
+        fetch('/api/delete-tax-form', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filename: name, type: fileType || 'tax_form' })
+        })
+        .then(r => r.json())
+        .then(d => {
+            if (d.success) { showToast('已删除', 'success'); loadTaxFormFileList(); }
+            else { showToast('删除失败: ' + (d.error || '未知错误'), 'error'); }
+        })
+        .catch(err => showToast('删除出错: ' + err, 'error'));
+    }
+
+    function clearAllTaxFormFiles() {
+        if (!confirm('确定要清空所有已上传的税务表和股息表文件吗？')) return;
+        fetch('/api/clear-tax-forms', { method: 'POST' })
+        .then(r => r.json())
+        .then(d => {
+            if (d.success) { showToast('已清空 ' + d.removed_count + ' 个文件', 'success'); loadTaxFormFileList(); }
+            else { showToast('清空失败: ' + (d.error || ''), 'error'); }
+        })
+        .catch(err => showToast('清空出错: ' + err, 'error'));
+    }
+
+    // ================================================================
+    // Parse Tax Forms & Go Next
+    // ================================================================
+    function goNextFromUpload() {
+        const fileCount = parseInt(document.getElementById('file-count').textContent);
+        const dividendCount = parseInt(document.getElementById('dividend-file-count').textContent || '0');
+        if (fileCount === 0 && dividendCount === 0) {
+            showToast('请先上传税务表或股息表文件', 'warning');
+            return;
+        }
+        if (fileCount === 0 && dividendCount > 0) {
+            showToast('请上传至少一个税务表文件（股息表需配合税务表使用）', 'warning');
+            return;
+        }
+
+        const year = document.getElementById('config-year').value;
+        const btn = document.getElementById('btn-next-upload');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>解析中...';
+
+        // Show progress container
+        const progressContainer = document.getElementById('parse-progress-container');
+        progressContainer.classList.remove('hidden');
+        document.getElementById('parse-progress-bar').style.width = '20%';
+        document.getElementById('parse-progress-percent').textContent = '20%';
+        document.getElementById('parse-progress-msg').textContent = '正在解析税务表...';
+        document.getElementById('parse-progress-title').textContent = '正在解析税务表...';
+        document.getElementById('parse-progress-files').innerHTML = '';
+        document.getElementById('extract-result').classList.add('hidden');
+
+        progressContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        fetch('/api/parse-tax-forms', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ year: parseInt(year) })
+        })
+        .then(r => r.json())
+        .then(d => {
+            document.getElementById('parse-progress-bar').style.width = '100%';
+            document.getElementById('parse-progress-percent').textContent = '100%';
+
+            if (!d.success) {
+                document.getElementById('parse-progress-title').textContent = '解析失败';
+                document.getElementById('parse-progress-msg').textContent = d.error || '未知错误';
+                btn.disabled = false;
+                btn.innerHTML = '下一步 <i class="fas fa-arrow-right ml-2"></i>';
+                showToast('解析失败: ' + (d.error || ''), 'error');
+                return;
+            }
+
+            const s = d.summary;
+            document.getElementById('parse-progress-title').textContent = '解析完成!';
+            document.getElementById('parse-progress-msg').textContent =
+                `共 ${s.total_trades} 笔交易 (股票: ${s.stock_trades}, 期权: ${s.option_trades})`;
+
+            // 显示每个文件的解析信息
+            const filesDiv = document.getElementById('parse-progress-files');
+            (d.file_infos || []).forEach(info => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between py-1 px-2 bg-white/60 rounded';
+                div.innerHTML = `
+                    <span class="text-green-700"><i class="fas fa-check-circle mr-1 text-green-500"></i>${info.filename} (${info.year || '?'}年)</span>
+                    <span class="text-green-600 font-medium">${info.stock_trades}笔股票 + ${info.option_trades}笔期权</span>
+                `;
+                filesDiv.appendChild(div);
+            });
+            (d.errors || []).forEach(err => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between py-1 px-2 bg-red-50/60 rounded';
+                div.innerHTML = `
+                    <span class="text-red-700"><i class="fas fa-times-circle mr-1 text-red-500"></i>${err.filename}</span>
+                    <span class="text-red-500">${err.error}</span>
+                `;
+                filesDiv.appendChild(div);
+            });
+            // 显示股息表解析信息
+            if (d.dividend) {
+                const div = document.createElement('div');
+                if (d.dividend.file_count > 0) {
+                    div.className = 'flex items-center justify-between py-1 px-2 bg-amber-50/80 rounded mt-1';
+                    div.innerHTML = `
+                        <span class="text-amber-700"><i class="fas fa-coins mr-1 text-amber-500"></i>股息表 (${d.dividend.file_count}个文件)</span>
+                        <span class="text-amber-600 font-medium">合计收入 HKD ${d.dividend.grand_total.toLocaleString('zh-CN', {minimumFractionDigits: 2})}</span>
+                    `;
+                } else {
+                    div.className = 'flex items-center justify-between py-1 px-2 bg-gray-50/80 rounded mt-1';
+                    div.innerHTML = `
+                        <span class="text-gray-500"><i class="fas fa-coins mr-1 text-gray-400"></i>股息表：无匹配当前年度的数据</span>
+                    `;
+                }
+                filesDiv.appendChild(div);
+                // 显示年份不匹配的警告
+                if (d.dividend.warnings && d.dividend.warnings.length > 0) {
+                    d.dividend.warnings.forEach(w => {
+                        const warnDiv = document.createElement('div');
+                        warnDiv.className = 'flex items-center py-1 px-2 bg-orange-50/80 rounded mt-1';
+                        warnDiv.innerHTML = `<span class="text-orange-600 text-sm"><i class="fas fa-exclamation-triangle mr-1 text-orange-400"></i>${w}</span>`;
+                        filesDiv.appendChild(warnDiv);
+                    });
+                }
+            }
+
+            // Show result
+            document.getElementById('extract-result').classList.remove('hidden');
+            const autoCost = d.auto_cost || {};
+            const dividendData = d.dividend || null;
+            let summaryHtml =
+                `<p>成功解析 <b>${(d.file_infos || []).length}</b> 个税务表文件</p>` +
+                `<p>共提取 <b>${s.total_trades}</b> 笔交易 (股票: ${s.stock_trades}, 期权: ${s.option_trades})</p>` +
+                (s.ipo_codes.length > 0 ? `<p>检测到 <b>${s.ipo_codes.length}</b> 只IPO新股: ${s.ipo_codes.join(', ')}</p>` : '');
+            if (autoCost.computed > 0) {
+                summaryHtml += `<p class="mt-1"><i class="fas fa-calculator text-blue-500 mr-1"></i>` +
+                    `已自动计算 <b class="text-blue-600">${autoCost.computed}</b> 只持仓的买入成本（跨年度加权平均）</p>`;
+            }
+            // 股息数据摘要
+            if (dividendData) {
+                if (dividendData.file_count > 0 && dividendData.record_count > 0) {
+                    summaryHtml += `<div class="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">` +
+                        `<p class="font-semibold text-amber-800"><i class="fas fa-coins text-amber-500 mr-1"></i>股息/利息收入 (${dividendData.file_count}个股息表, ${dividendData.record_count}条记录)</p>` +
+                        `<div class="grid grid-cols-2 gap-2 mt-2 text-sm">`;
+                    if (dividendData.total_dividend > 0) {
+                        summaryHtml += `<p class="text-amber-700">全年股息: <b class="text-amber-800">HKD ${dividendData.total_dividend.toLocaleString('zh-CN', {minimumFractionDigits: 2})}</b></p>`;
+                    }
+                    if (dividendData.total_interest > 0) {
+                        summaryHtml += `<p class="text-amber-700">全年利息: <b class="text-amber-800">HKD ${dividendData.total_interest.toLocaleString('zh-CN', {minimumFractionDigits: 2})}</b></p>`;
+                    }
+                    if (dividendData.total_other_income > 0) {
+                        summaryHtml += `<p class="text-amber-700">其他收入: <b class="text-amber-800">HKD ${dividendData.total_other_income.toLocaleString('zh-CN', {minimumFractionDigits: 2})}</b></p>`;
+                    }
+                    summaryHtml += `<p class="text-amber-900 font-semibold">合计收入: <b>HKD ${dividendData.grand_total.toLocaleString('zh-CN', {minimumFractionDigits: 2})}</b></p>`;
+                    summaryHtml += `</div>`;
+                } else {
+                    summaryHtml += `<div class="mt-3 p-3 bg-gray-50 border border-gray-200 rounded-lg">` +
+                        `<p class="text-gray-600"><i class="fas fa-info-circle text-gray-400 mr-1"></i>上传的股息表中没有匹配当前计算年度的数据</p>`;
+                }
+                // 显示年份不匹配警告
+                if (dividendData.warnings && dividendData.warnings.length > 0) {
+                    summaryHtml += `<div class="mt-2">`;
+                    dividendData.warnings.forEach(w => {
+                        summaryHtml += `<p class="text-orange-600 text-sm"><i class="fas fa-exclamation-triangle text-orange-400 mr-1"></i>${w}</p>`;
+                    });
+                    summaryHtml += `</div>`;
+                }
+                summaryHtml += `</div>`;
+            }
+            document.getElementById('extract-summary').innerHTML = summaryHtml;
+
+            extractedIPOCodes = s.ipo_codes || [];
+
+            btn.disabled = false;
+            btn.innerHTML = '下一步 <i class="fas fa-arrow-right ml-2"></i>';
+            showToast(`解析完成! ${s.total_trades}笔交易`, 'success');
+
+            // Auto navigate to next step
+            setTimeout(() => showPanel('holdings'), 1000);
+        })
+        .catch(err => {
+            document.getElementById('parse-progress-title').textContent = '解析失败';
+            document.getElementById('parse-progress-msg').textContent = String(err);
+            btn.disabled = false;
+            btn.innerHTML = '下一步 <i class="fas fa-arrow-right ml-2"></i>';
+            showToast('解析出错: ' + err, 'error');
+        });
+    }
+
+    // ================================================================
+    // PDF → Tax Form Helper
+    // ================================================================
+    let pdfHelperUploadedFiles = [];  // 已上传的PDF文件列表
+    let pdfHelperEventSource = null;  // SSE连接
+    let pdfHelperGenerating = false;  // 是否正在生成
+
+    function onPdfHelperDragOver(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const zone = document.getElementById('pdf-helper-dropzone');
+        zone.classList.add('border-blue-500', 'bg-blue-100', 'scale-[1.01]');
+        zone.classList.remove('border-blue-300');
+    }
+
+    function onPdfHelperDragLeave(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const zone = document.getElementById('pdf-helper-dropzone');
+        zone.classList.remove('border-blue-500', 'bg-blue-100', 'scale-[1.01]');
+        zone.classList.add('border-blue-300');
+    }
+
+    function onPdfHelperDrop(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const zone = document.getElementById('pdf-helper-dropzone');
+        zone.classList.remove('border-blue-500', 'bg-blue-100', 'scale-[1.01]');
+        zone.classList.add('border-blue-300');
+        if (e.dataTransfer.files.length > 0) {
+            handlePdfHelperFiles(e.dataTransfer.files);
+        }
+    }
+
+    function handlePdfHelperFiles(fileList) {
+        // 只做上传，不自动生成
+        if (!fileList || fileList.length === 0) return;
+
+        const pdfFiles = Array.from(fileList).filter(f => f.name.toLowerCase().endsWith('.pdf'));
+        if (pdfFiles.length === 0) {
+            showToast('请选择PDF格式的月结单文件', 'warning');
+            return;
+        }
+
+        const contentEl = document.getElementById('pdf-helper-content');
+        const uploadingEl = document.getElementById('pdf-helper-uploading');
+        const statusEl = document.getElementById('pdf-helper-status');
+        const fileListEl = document.getElementById('pdf-helper-file-list');
+
+        // 切换为上传中
+        contentEl.classList.add('hidden');
+        uploadingEl.classList.remove('hidden');
+        statusEl.textContent = '';
+
+        const uploadFormData = new FormData();
+        pdfFiles.forEach(f => uploadFormData.append('files', f));
+
+        fetch('/api/upload', { method: 'POST', body: uploadFormData })
+        .then(r => r.json())
+        .then(d => {
+            contentEl.classList.remove('hidden');
+            uploadingEl.classList.add('hidden');
+
+            if (!d.success) throw new Error(d.error || '上传失败');
+
+            // 累积已上传文件列表
+            pdfFiles.forEach(f => {
+                if (!pdfHelperUploadedFiles.find(u => u.name === f.name)) {
+                    pdfHelperUploadedFiles.push({ name: f.name, size: f.size });
+                }
+            });
+
+            // 刷新文件列表显示
+            renderPdfHelperFileList();
+
+            // 显示生成按钮区域
+            const genSection = document.getElementById('pdf-helper-generate-section');
+            genSection.classList.remove('hidden');
+            document.getElementById('pdf-helper-file-count').textContent = pdfHelperUploadedFiles.length;
+
+            showToast(`已上传 ${d.uploaded.length} 个PDF文件`, 'success');
+        })
+        .catch(err => {
+            contentEl.classList.remove('hidden');
+            uploadingEl.classList.add('hidden');
+            statusEl.innerHTML = '<i class="fas fa-exclamation-circle text-red-500 mr-1"></i><span class="text-red-600">' + err + '</span>';
+            showToast('上传出错: ' + err, 'error');
+        });
+
+        document.getElementById('pdf-helper-input').value = '';
+    }
+
+    function renderPdfHelperFileList() {
+        const fileListEl = document.getElementById('pdf-helper-file-list');
+        fileListEl.innerHTML = '';
+        fileListEl.classList.remove('hidden');
+        pdfHelperUploadedFiles.forEach((f, i) => {
+            fileListEl.innerHTML += `
+                <div class="flex items-center text-xs text-blue-700 bg-blue-100/60 rounded-lg px-3 py-1.5">
+                    <i class="fas fa-file-pdf text-red-400 mr-2"></i>
+                    <span class="flex-1 truncate">${f.name}</span>
+                    <span class="ml-2 text-blue-400">${(f.size / 1024).toFixed(0)}KB</span>
+                    <button onclick="removePdfHelperFile(${i})" class="ml-2 text-red-400 hover:text-red-600 transition" title="移除">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+        });
+    }
+
+    function removePdfHelperFile(index) {
+        const file = pdfHelperUploadedFiles[index];
+        if (!file) return;
+
+        // 从服务器删除
+        fetch('/api/delete-file', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filename: file.name })
+        }).catch(() => {});
+
+        pdfHelperUploadedFiles.splice(index, 1);
+        renderPdfHelperFileList();
+        document.getElementById('pdf-helper-file-count').textContent = pdfHelperUploadedFiles.length;
+
+        if (pdfHelperUploadedFiles.length === 0) {
+            document.getElementById('pdf-helper-generate-section').classList.add('hidden');
+            document.getElementById('pdf-helper-file-list').classList.add('hidden');
+        }
+    }
+
+    function startGenerateTaxFormFromPdf() {
+        if (pdfHelperGenerating) return;
+        if (pdfHelperUploadedFiles.length === 0) {
+            showToast('请先上传PDF月结单文件', 'warning');
+            return;
+        }
+
+        pdfHelperGenerating = true;
+
+        const year = document.getElementById('config-year').value;
+        const btn = document.getElementById('pdf-helper-generate-btn');
+        const progressPanel = document.getElementById('pdf-helper-progress-panel');
+        const progressBar = document.getElementById('pdf-helper-progress-bar');
+        const progressPercent = document.getElementById('pdf-helper-progress-percent');
+        const progressPhase = document.getElementById('pdf-helper-progress-phase');
+        const progressMessage = document.getElementById('pdf-helper-progress-message');
+        const progressIcon = document.getElementById('pdf-helper-progress-icon');
+        const fileProgressEl = document.getElementById('pdf-helper-file-progress');
+        const statusEl = document.getElementById('pdf-helper-status');
+        const resultEl = document.getElementById('pdf-helper-result');
+
+        // 禁用按钮
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>正在生成...</span>';
+        btn.classList.add('opacity-70', 'cursor-not-allowed');
+
+        // 显示进度面板，隐藏旧结果
+        progressPanel.classList.remove('hidden');
+        resultEl.classList.add('hidden');
+        statusEl.textContent = '';
+        fileProgressEl.innerHTML = '';
+        progressBar.style.width = '0%';
+        progressPercent.textContent = '0%';
+        progressPhase.textContent = '准备中...';
+        progressMessage.textContent = '等待开始...';
+        progressIcon.className = 'fas fa-spinner fa-spin text-blue-600';
+
+        // 关闭旧的SSE连接
+        if (pdfHelperEventSource) {
+            pdfHelperEventSource.close();
+            pdfHelperEventSource = null;
+        }
+
+        // 建立SSE连接
+        const url = `/api/generate-tax-form-from-pdf-stream?year=${year}`;
+        pdfHelperEventSource = new EventSource(url);
+
+        // 文件状态映射
+        const fileStates = {};
+
+        pdfHelperEventSource.onmessage = function(event) {
+            const data = JSON.parse(event.data);
+
+            switch (data.type) {
+                case 'progress':
+                    updatePdfHelperProgress(data);
+                    break;
+
+                case 'file_list':
+                    // 初始化所有文件状态为pending
+                    data.files.forEach(f => {
+                        fileStates[f.month] = { filename: f.filename, month: f.month, status: 'pending' };
+                    });
+                    renderFileProgress(fileStates, fileProgressEl);
+                    break;
+
+                case 'file_start':
+                    if (fileStates[data.month]) {
+                        fileStates[data.month].status = 'parsing';
+                    }
+                    renderFileProgress(fileStates, fileProgressEl);
+                    break;
+
+                case 'file_done':
+                    if (fileStates[data.month]) {
+                        fileStates[data.month].status = 'done';
+                        fileStates[data.month].trades = data.trades;
+                        fileStates[data.month].stock_trades = data.stock_trades || 0;
+                        fileStates[data.month].option_trades = data.option_trades || 0;
+                    }
+                    renderFileProgress(fileStates, fileProgressEl);
+                    break;
+
+                case 'file_error':
+                    if (fileStates[data.month]) {
+                        fileStates[data.month].status = 'error';
+                        fileStates[data.month].error = data.error;
+                    }
+                    renderFileProgress(fileStates, fileProgressEl);
+                    break;
+
+                case 'done':
+                    pdfHelperEventSource.close();
+                    pdfHelperEventSource = null;
+                    pdfHelperGenerating = false;
+
+                    // 保存PDF检测到的年份，供下载使用
+                    if (data.summary && data.summary.detected_year) {
+                        pdfDetectedYear = data.summary.detected_year;
+                    }
+
+                    // 完成进度
+                    progressBar.style.width = '100%';
+                    progressPercent.textContent = '100%';
+                    progressPhase.textContent = '生成完成！';
+                    progressIcon.className = 'fas fa-check-circle text-green-600';
+                    progressMessage.textContent = '税务表和股息表已成功生成';
+
+                    // 显示结果
+                    const s = data.summary;
+                    resultEl.classList.remove('hidden');
+                    document.getElementById('pdf-helper-result-info').textContent =
+                        `${s.months}个月，${s.total_trades}笔交易（股票${s.stock_trades}笔，期权${s.option_trades}笔）`;
+
+                    // 显示股息表结果
+                    const dividendResultEl = document.getElementById('pdf-helper-dividend-result');
+                    if (s.dividend && s.dividend.summary) {
+                        const ds = s.dividend.summary;
+                        dividendResultEl.classList.remove('hidden');
+                        let divInfo = `净股息收入: HKD ${ds.net_dividend.toLocaleString('zh-CN', {minimumFractionDigits: 2})}`;
+                        if (ds.dividend_entries > 0) {
+                            divInfo += ` (${ds.dividend_entries}笔派息`;
+                            if (ds.fee_entries > 0) {
+                                divInfo += `，手续费 HKD ${ds.total_fees.toLocaleString('zh-CN', {minimumFractionDigits: 2})}`;
+                            }
+                            divInfo += ')';
+                        }
+                        if (ds.interest_entries > 0) {
+                            divInfo += ` | 融资利息: HKD ${ds.total_interest.toLocaleString('zh-CN', {minimumFractionDigits: 2})}`;
+                        }
+                        document.getElementById('pdf-helper-dividend-info').textContent = divInfo;
+                        statusEl.innerHTML = '<i class="fas fa-check-circle text-green-500 mr-1"></i><span class="text-green-600">税务表和股息表已生成</span>';
+                    } else {
+                        dividendResultEl.classList.add('hidden');
+                        statusEl.innerHTML = '<i class="fas fa-check-circle text-green-500 mr-1"></i><span class="text-green-600">税务表已生成</span>';
+                    }
+
+                    // 恢复按钮
+                    resetGenerateBtn();
+                    showToast('税务表已生成，可以下载使用', 'success');
+                    break;
+
+                case 'error':
+                    pdfHelperEventSource.close();
+                    pdfHelperEventSource = null;
+                    pdfHelperGenerating = false;
+
+                    progressBar.style.width = '100%';
+                    progressBar.classList.remove('from-blue-500', 'to-indigo-500');
+                    progressBar.classList.add('from-red-500', 'to-red-600');
+                    progressPercent.textContent = '失败';
+                    progressPhase.textContent = '生成失败';
+                    progressIcon.className = 'fas fa-exclamation-circle text-red-600';
+                    progressMessage.textContent = data.error || '未知错误';
+
+                    statusEl.innerHTML = '<i class="fas fa-exclamation-circle text-red-500 mr-1"></i><span class="text-red-600">' + (data.error || '生成失败') + '</span>';
+                    resetGenerateBtn();
+                    showToast('生成失败: ' + (data.error || ''), 'error');
+                    break;
+            }
+        };
+
+        pdfHelperEventSource.onerror = function() {
+            pdfHelperEventSource.close();
+            pdfHelperEventSource = null;
+            pdfHelperGenerating = false;
+            progressPhase.textContent = '连接中断';
+            progressIcon.className = 'fas fa-exclamation-triangle text-yellow-600';
+            resetGenerateBtn();
+            showToast('连接中断，请重试', 'error');
+        };
+    }
+
+    function updatePdfHelperProgress(data) {
+        const progressBar = document.getElementById('pdf-helper-progress-bar');
+        const progressPercent = document.getElementById('pdf-helper-progress-percent');
+        const progressPhase = document.getElementById('pdf-helper-progress-phase');
+        const progressMessage = document.getElementById('pdf-helper-progress-message');
+
+        progressBar.style.width = data.percent + '%';
+        progressPercent.textContent = data.percent + '%';
+        if (data.message) progressMessage.textContent = data.message;
+
+        // 根据phase更新标题
+        const phaseNames = {
+            'scan': '扫描文件',
+            'parse': '多线程解析PDF',
+            'generate': '生成Excel税务表',
+            'save': '保存文件',
+        };
+        if (data.phase && phaseNames[data.phase]) {
+            progressPhase.textContent = phaseNames[data.phase];
+        }
+    }
+
+    function renderFileProgress(fileStates, container) {
+        const months = Object.keys(fileStates).sort((a, b) => parseInt(a) - parseInt(b));
+        container.innerHTML = months.map(month => {
+            const f = fileStates[month];
+            let iconClass, textClass, statusText, detailText = '';
+
+            switch (f.status) {
+                case 'pending':
+                    iconClass = 'fas fa-clock text-gray-400';
+                    textClass = 'text-gray-500';
+                    statusText = '等待中';
+                    break;
+                case 'parsing':
+                    iconClass = 'fas fa-spinner fa-spin text-blue-500';
+                    textClass = 'text-blue-700';
+                    statusText = '解析中...';
+                    break;
+                case 'done':
+                    iconClass = 'fas fa-check-circle text-green-500';
+                    textClass = 'text-green-700';
+                    statusText = '完成';
+                    detailText = `<span class="text-gray-400 ml-1">${f.trades}笔交易 (股票${f.stock_trades} 期权${f.option_trades})</span>`;
+                    break;
+                case 'error':
+                    iconClass = 'fas fa-exclamation-circle text-red-500';
+                    textClass = 'text-red-600';
+                    statusText = '失败';
+                    detailText = `<span class="text-red-400 ml-1">${f.error || ''}</span>`;
+                    break;
+            }
+
+            return `
+                <div class="flex items-center text-xs ${textClass} py-1 px-2 rounded ${f.status === 'parsing' ? 'bg-blue-50' : ''}">
+                    <i class="${iconClass} mr-2 w-3.5 text-center"></i>
+                    <span class="font-medium w-8">${month}月</span>
+                    <span class="flex-1 truncate text-gray-600 mx-2">${f.filename}</span>
+                    <span class="font-medium">${statusText}</span>
+                    ${detailText}
+                </div>
+            `;
+        }).join('');
+    }
+
+    function resetGenerateBtn() {
+        const btn = document.getElementById('pdf-helper-generate-btn');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-cogs"></i><span>开始生成税务表 & 股息表</span>';
+        btn.classList.remove('opacity-70', 'cursor-not-allowed');
+    }
+
+    // 保存PDF自动检测到的年份，用于下载时匹配正确的文件名
+    let pdfDetectedYear = null;
+
+    function downloadGeneratedTaxForm() {
+        const year = pdfDetectedYear || document.getElementById('config-year').value;
+        window.open(`/api/download-generated-tax-form?year=${year}`, '_blank');
+    }
+
+    function downloadGeneratedDividend() {
+        const year = pdfDetectedYear || document.getElementById('config-year').value;
+        window.open(`/api/download-generated-dividend?year=${year}`, '_blank');
+    }
+
+
+
+    // ================================================================
+    // IPO Prices
+    // ================================================================
+    function autoDetectAndFetchIPO() {
+        // Reset confirmation state
+        ipoConfirmed = false;
+
+        // Show progress
+        const progressEl = document.getElementById('ipo-auto-progress');
+        const progressBox = document.getElementById('ipo-auto-progress-box');
+        const progressBar = document.getElementById('ipo-auto-progress-bar');
+        const progressText = document.getElementById('ipo-auto-progress-text');
+        const progressIcon = document.getElementById('ipo-auto-progress-icon');
+        progressEl.classList.remove('hidden');
+        progressBar.style.width = '20%';
+        progressText.textContent = '正在自动检测IPO股票...';
+        // Reset styles
+        progressBox.className = 'p-4 bg-blue-50 border border-blue-200 rounded-xl';
+        progressIcon.className = 'text-sm font-semibold text-blue-800';
+        progressIcon.querySelector('i').className = 'fas fa-spinner fa-spin mr-1';
+        progressBar.className = 'bg-gradient-to-r from-blue-500 to-blue-600 h-2 rounded-full transition-all duration-500';
+
+        // Only detect IPO stocks (do NOT auto-fetch prices)
+        fetch('/api/detect-ipo-stocks')
+        .then(r => r.json())
+        .then(d => {
+            if (!d.success) {
+                progressBar.style.width = '100%';
+                progressText.textContent = '检测失败: ' + (d.error || '');
+                progressBox.className = 'p-4 bg-red-50 border border-red-200 rounded-xl';
+                progressIcon.className = 'text-sm font-semibold text-red-800';
+                progressIcon.querySelector('i').className = 'fas fa-exclamation-circle mr-1';
+                progressBar.className = 'bg-gradient-to-r from-red-500 to-red-600 h-2 rounded-full transition-all duration-500';
+                showToast('检测失败: ' + (d.error || ''), 'error');
+                return;
+            }
+
+            renderIPOTable(d.ipo_stocks);
+            extractedIPOCodes = d.ipo_stocks.map(s => s.code);
+            
+            // Detection complete
+            progressBar.style.width = '100%';
+            const withPrice = d.with_price || 0;
+            const needFetch = d.total - withPrice;
+            progressText.textContent = `检测到 ${d.total} 只IPO股票（${withPrice}只已有价格，${needFetch}只待确认）`;
+            progressBox.className = 'p-4 bg-green-50 border border-green-200 rounded-xl';
+            progressIcon.className = 'text-sm font-semibold text-green-800';
+            progressIcon.querySelector('i').className = 'fas fa-check-circle mr-1';
+            progressBar.className = 'bg-gradient-to-r from-green-500 to-green-600 h-2 rounded-full transition-all duration-500';
+            
+            showToast(`检测到 ${d.total} 只IPO股票 (${withPrice}只已有价格)`, 'info');
+        })
+        .catch(err => {
+            progressBar.style.width = '100%';
+            progressText.textContent = '检测出错: ' + err;
+            progressBox.className = 'p-4 bg-red-50 border border-red-200 rounded-xl';
+            progressIcon.className = 'text-sm font-semibold text-red-800';
+            progressIcon.querySelector('i').className = 'fas fa-exclamation-circle mr-1';
+            progressBar.className = 'bg-gradient-to-r from-red-500 to-red-600 h-2 rounded-full transition-all duration-500';
+            showToast('自动检测出错: ' + err, 'error');
+        });
+    }
+
+    function confirmAllIPO() {
+        // Save IPO prices first, then mark as confirmed
+        const prices = {};
+        document.querySelectorAll('#ipo-table-body tr').forEach(row => {
+            const code = row.id?.replace('ipo-row-', '');
+            if (!code) return;
+            const price = parseFloat(document.getElementById('ipo-price-' + code)?.value);
+            const name = document.getElementById('ipo-name-' + code)?.value || '';
+            const source = document.getElementById('ipo-source-' + code)?.textContent || '';
+            if (price > 0) {
+                prices[code] = { price, name, source };
+            }
+        });
+
+        const btnConfirm = document.getElementById('btn-confirm-ipo');
+        btnConfirm.disabled = true;
+        btnConfirm.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>保存中...';
+
+        fetch('/api/ipo-prices', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prices })
+        })
+        .then(r => r.json())
+        .then(d => {
+            if (d.success) {
+                ipoConfirmed = true;
+                btnConfirm.innerHTML = '<i class="fas fa-check mr-1"></i>已确认';
+                btnConfirm.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+                btnConfirm.classList.add('bg-gray-400', 'cursor-default');
+                
+                showToast(`已确认并保存 ${Object.keys(prices).length} 只股票的IPO价格`, 'success');
+            } else {
+                btnConfirm.disabled = false;
+                btnConfirm.innerHTML = '<i class="fas fa-check-double mr-1"></i>确认IPO价格';
+                showToast('保存失败: ' + d.error, 'error');
+            }
+        })
+        .catch(err => {
+            btnConfirm.disabled = false;
+            btnConfirm.innerHTML = '<i class="fas fa-check-double mr-1"></i>确认IPO价格';
+            showToast('保存出错: ' + err, 'error');
+        });
+    }
+
+    // goNextFromIPO is no longer used as a separate step navigation
+    function goNextFromIPO() {
+        // kept for backward compatibility, now IPO is part of holdings step
+    }
+
+    // Legacy detectIPOStocks - redirects to auto flow
+    function detectIPOStocks() {
+        autoDetectAndFetchIPO();
+    }
+
+    // Toggle IPO section collapse/expand
+    function toggleIPOSection() {
+        const body = document.getElementById('ipo-section-body');
+        const icon = document.getElementById('ipo-toggle-icon');
+        if (body.classList.contains('hidden')) {
+            body.classList.remove('hidden');
+            icon.className = 'fas fa-chevron-up';
+        } else {
+            body.classList.add('hidden');
+            icon.className = 'fas fa-chevron-down';
+        }
+    }
+
+    function renderIPOTable(stocks) {
+        const tbody = document.getElementById('ipo-table-body');
+        if (!stocks || stocks.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-gray-400">未检测到IPO股票</td></tr>';
+            return;
+        }
+        tbody.innerHTML = stocks.map(s => {
+            ipoData[s.code] = s;
+            const statusClass = s.has_price ? 'text-green-600 bg-green-50' : 'text-yellow-600 bg-yellow-50';
+            const statusText = s.has_price ? '已有价格' : '待获取';
+            return `
+                <tr class="border-b border-gray-100 hover:bg-gray-50" id="ipo-row-${s.code}">
+                    <td class="px-4 py-3 font-mono font-semibold">${s.code}</td>
+                    <td class="px-4 py-3"><input type="text" value="${s.name || ''}" id="ipo-name-${s.code}" class="w-full px-2 py-1 border rounded text-sm"></td>
+                    <td class="px-4 py-3"><input type="number" step="0.01" value="${s.price || ''}" id="ipo-price-${s.code}" class="w-24 px-2 py-1 border rounded text-sm font-semibold"></td>
+                    <td class="px-4 py-3"><span id="ipo-source-${s.code}" class="text-xs text-gray-500">${s.source || '-'}</span></td>
+                    <td class="px-4 py-3"><span id="ipo-status-${s.code}" class="text-xs px-2 py-1 rounded-full ${statusClass}">${statusText}</span></td>
+                    <td class="px-4 py-3 text-center">
+                        <button onclick="fetchSingleIPO('${s.code}')" class="text-blue-500 hover:text-blue-700 text-sm" title="自动获取">
+                            <i class="fas fa-cloud-download-alt"></i>
+                        </button>
+                        <button onclick="removeIPO('${s.code}')" class="text-red-400 hover:text-red-600 text-sm ml-2" title="删除">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function fetchSingleIPO(code) {
+        const year = document.getElementById('config-year').value;
+        const statusEl = document.getElementById('ipo-status-' + code);
+        statusEl.textContent = '获取中...';
+        statusEl.className = 'text-xs px-2 py-1 rounded-full text-blue-600 bg-blue-50 animate-pulse';
+
+        fetch('/api/fetch-ipo-price', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code, year: parseInt(year) })
+        })
+        .then(r => r.json())
+        .then(d => {
+            if (d.success) {
+                const r = d.result;
+                if (r.price) {
+                    document.getElementById('ipo-price-' + code).value = r.price;
+                }
+                if (r.name) {
+                    document.getElementById('ipo-name-' + code).value = r.name;
+                }
+                document.getElementById('ipo-source-' + code).textContent = r.source || '';
+                if (r.price) {
+                    statusEl.textContent = '已获取';
+                    statusEl.className = 'text-xs px-2 py-1 rounded-full text-green-600 bg-green-50';
+                    showToast(`${code}: ${r.name || ''} ${r.price} HKD`, 'success');
+                } else {
+                    statusEl.textContent = '请手动输入价格';
+                    statusEl.className = 'text-xs px-2 py-1 rounded-full text-yellow-600 bg-yellow-50';
+                    showToast(`${code}: ${r.name || ''} - 未找到发行价, 请手动输入`, 'warning');
+                }
+            } else {
+                statusEl.textContent = '未找到';
+                statusEl.className = 'text-xs px-2 py-1 rounded-full text-red-600 bg-red-50';
+                showToast(`${code}: ${d.error || '未找到'}`, 'warning');
+            }
+        })
+        .catch(err => {
+            statusEl.textContent = '获取失败';
+            statusEl.className = 'text-xs px-2 py-1 rounded-full text-red-600 bg-red-50';
+        });
+    }
+
+    function fetchAllIPOPrices() {
+        const year = document.getElementById('config-year').value;
+        const codes = extractedIPOCodes.length > 0 ? extractedIPOCodes :
+            Object.keys(ipoData);
+        if (codes.length === 0) {
+            showToast('请先检测IPO股票', 'warning');
+            return;
+        }
+        showLoading('批量获取IPO发行价...', `正在查询 ${codes.length} 只股票`);
+
+        fetch('/api/fetch-all-ipo-prices', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ codes, year: parseInt(year) })
+        })
+        .then(r => r.json())
+        .then(d => {
+            hideLoading();
+            if (d.success) {
+                // 处理所有结果 (包括有价格的和只有名称的)
+                const allResults = d.all_results || {};
+                for (const [code, info] of Object.entries(allResults)) {
+                    const priceEl = document.getElementById('ipo-price-' + code);
+                    const nameEl = document.getElementById('ipo-name-' + code);
+                    const srcEl = document.getElementById('ipo-source-' + code);
+                    const statEl = document.getElementById('ipo-status-' + code);
+                    if (info.price && priceEl) priceEl.value = info.price;
+                    if (info.name && nameEl) nameEl.value = info.name;
+                    if (srcEl) srcEl.textContent = info.source || '';
+                    if (statEl) {
+                        if (info.price) {
+                            statEl.textContent = '已获取';
+                            statEl.className = 'text-xs px-2 py-1 rounded-full text-green-600 bg-green-50';
+                        } else {
+                            statEl.textContent = '请手动输入';
+                            statEl.className = 'text-xs px-2 py-1 rounded-full text-yellow-600 bg-yellow-50';
+                        }
+                    }
+                }
+                for (const code of (d.not_found || [])) {
+                    const statEl = document.getElementById('ipo-status-' + code);
+                    if (statEl) {
+                        statEl.textContent = '未找到, 请手动输入';
+                        statEl.className = 'text-xs px-2 py-1 rounded-full text-orange-600 bg-orange-50';
+                    }
+                }
+                const priceCount = d.found_count || 0;
+                showToast(`已获取 ${Object.keys(allResults).length} 只股票信息 (${priceCount}只有发行价)`, priceCount > 0 ? 'success' : 'warning');
+            } else {
+                showToast('批量获取失败: ' + d.error, 'error');
+            }
+        })
+        .catch(err => { hideLoading(); showToast('获取出错: ' + err, 'error'); });
+    }
+
+    function saveIPOPrices() {
+        const prices = {};
+        document.querySelectorAll('#ipo-table-body tr').forEach(row => {
+            const code = row.id?.replace('ipo-row-', '');
+            if (!code) return;
+            const price = parseFloat(document.getElementById('ipo-price-' + code)?.value);
+            const name = document.getElementById('ipo-name-' + code)?.value || '';
+            const source = document.getElementById('ipo-source-' + code)?.textContent || '';
+            if (price > 0) {
+                prices[code] = { price, name, source };
+            }
+        });
+
+        showLoading('保存IPO价格...');
+        fetch('/api/ipo-prices', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prices })
+        })
+        .then(r => r.json())
+        .then(d => {
+            hideLoading();
+            if (d.success) showToast(`已保存 ${Object.keys(prices).length} 只股票的IPO价格`, 'success');
+            else showToast('保存失败: ' + d.error, 'error');
+        });
+    }
+
+    function addManualIPO() {
+        const code = document.getElementById('manual-code').value.trim().padStart(5, '0');
+        const name = document.getElementById('manual-name').value.trim();
+        const price = parseFloat(document.getElementById('manual-price').value);
+        if (!code || !price) { showToast('请填写股票代码和发行价', 'warning'); return; }
+
+        const stock = { code, name, price, source: '手动输入', has_price: true };
+        extractedIPOCodes.push(code);
+        ipoData[code] = stock;
+
+        const tbody = document.getElementById('ipo-table-body');
+        if (tbody.querySelector('td[colspan]')) tbody.innerHTML = '';
+        renderIPOTable(Object.values(ipoData).map(d => ({
+            code: d.code, name: d.name, price: d.price, source: d.source, has_price: !!d.price
+        })));
+
+        document.getElementById('manual-code').value = '';
+        document.getElementById('manual-name').value = '';
+        document.getElementById('manual-price').value = '';
+        showToast(`已添加 ${code}`, 'success');
+    }
+
+    function removeIPO(code) {
+        const row = document.getElementById('ipo-row-' + code);
+        if (row) row.remove();
+        delete ipoData[code];
+        extractedIPOCodes = extractedIPOCodes.filter(c => c !== code);
+    }
+
+    // ================================================================
+    // Holdings Cost Confirmation
+    // ================================================================
+    let holdingsData = [];  // [{code, name, quantity, market_price, user_cost, confirmed}, ...]
+    let optionHoldingsData = [];  // [{code, name, quantity, market_price, multiplier, user_cost, ...}]
+    let rsuHoldingsData = [];  // [{rsu_cost_key, code, name, vest_date, quantity, remark, ref_price, user_cost, confirmed}, ...]
+
+    function autoLoadInitHoldings() {
+        // Reset confirmation state
+        holdingsConfirmed = false;
+        const btnNext = document.getElementById('btn-next-holdings');
+        if (btnNext) {
+            btnNext.disabled = true;
+            btnNext.title = '请先点击"全部确认"';
+        }
+        // Reset confirm button
+        const btnConfirm = document.getElementById('btn-confirm-holdings');
+        if (btnConfirm) {
+            btnConfirm.disabled = false;
+            btnConfirm.innerHTML = '<i class="fas fa-check-double mr-1"></i>全部确认';
+            btnConfirm.classList.remove('bg-gray-400', 'cursor-default');
+            btnConfirm.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+        }
+
+        // Show progress
+        const progressEl = document.getElementById('holdings-auto-progress');
+        const progressBox = document.getElementById('holdings-auto-progress-box');
+        const progressBar = document.getElementById('holdings-auto-progress-bar');
+        const progressText = document.getElementById('holdings-auto-progress-text');
+        const progressIcon = document.getElementById('holdings-auto-progress-icon');
+        const progressI = document.getElementById('holdings-auto-progress-i');
+        progressEl.classList.remove('hidden');
+        progressBar.style.width = '30%';
+        progressText.textContent = '正在自动加载期初持仓...';
+        // Reset styles
+        progressBox.className = 'p-4 bg-blue-50 border border-blue-200 rounded-xl';
+        progressIcon.className = 'text-sm font-semibold text-blue-800';
+        progressI.className = 'fas fa-spinner fa-spin mr-1';
+        progressBar.className = 'bg-gradient-to-r from-blue-500 to-blue-600 h-2 rounded-full transition-all duration-500';
+
+        fetch('/api/init-holdings')
+        .then(r => r.json())
+        .then(d => {
+            if (d.success) {
+                holdingsData = d.holdings;
+                optionHoldingsData = d.option_holdings || [];
+                rsuHoldingsData = d.rsu_holdings || [];
+                renderHoldingsTable(d.holdings);
+                renderOptionHoldingsTable(optionHoldingsData);
+                renderRSUHoldingsTable(rsuHoldingsData);
+
+                const rsuCount = d.rsu_total || 0;
+                const totalAll = d.total + (d.option_total || 0);
+                const rsuText = rsuCount > 0 ? ` + ${rsuCount} 笔RSU归属` : '';
+                document.getElementById('holdings-status').textContent =
+                    `共 ${d.total} 只股票 + ${d.option_total || 0} 只期权${rsuText}，已确认 ${d.confirmed_count} 只`;
+
+                // Update progress to success
+                progressBar.style.width = '100%';
+                progressText.textContent = `加载完成，共 ${d.total} 只股票 + ${d.option_total || 0} 只期权${rsuText}`;
+                progressBox.className = 'p-4 bg-green-50 border border-green-200 rounded-xl';
+                progressIcon.className = 'text-sm font-semibold text-green-800';
+                progressI.className = 'fas fa-check-circle mr-1';
+                progressBar.className = 'bg-gradient-to-r from-green-500 to-green-600 h-2 rounded-full transition-all duration-500';
+
+                showToast(`加载了 ${d.total} 只股票 + ${d.option_total || 0} 只期权${rsuText}`, 'info');
+            } else {
+                progressBar.style.width = '100%';
+                progressText.textContent = '加载失败: ' + (d.error || '');
+                progressBox.className = 'p-4 bg-red-50 border border-red-200 rounded-xl';
+                progressIcon.className = 'text-sm font-semibold text-red-800';
+                progressI.className = 'fas fa-exclamation-circle mr-1';
+                progressBar.className = 'bg-gradient-to-r from-red-500 to-red-600 h-2 rounded-full transition-all duration-500';
+                showToast('加载失败: ' + (d.error || ''), 'error');
+            }
+        })
+        .catch(err => {
+            progressBar.style.width = '100%';
+            progressText.textContent = '加载出错: ' + err;
+            progressBox.className = 'p-4 bg-red-50 border border-red-200 rounded-xl';
+            progressIcon.className = 'text-sm font-semibold text-red-800';
+            progressI.className = 'fas fa-exclamation-circle mr-1';
+            progressBar.className = 'bg-gradient-to-r from-red-500 to-red-600 h-2 rounded-full transition-all duration-500';
+            showToast('自动加载出错: ' + err, 'error');
+        });
+    }
+
+    // Legacy loadInitHoldings - redirects to auto flow
+    function loadInitHoldings() {
+        autoLoadInitHoldings();
+    }
+
+    function confirmAllHoldings() {
+        // Save costs first, then mark as confirmed
+        const costs = {};
+
+        // 收集股票成本
+        holdingsData.forEach(h => {
+            const input = document.getElementById('cost-input-' + h.code);
+            if (input) {
+                const costVal = parseFloat(input.value);
+                if (costVal > 0) {
+                    // 判断来源：如果用户没有修改值（与加载时一致），保留原始source
+                    let source = h.cost_source || '月结单市价';
+                    if (Math.abs(costVal - h.user_cost) > 0.001) {
+                        // 用户手动修改了值
+                        source = '用户手动修改';
+                    }
+                    costs[h.code] = {
+                        cost: costVal,
+                        name: h.name || '',
+                        source: source,
+                        asset_type: 'stock'
+                    };
+                }
+            }
+        });
+
+        // 收集期权成本
+        optionHoldingsData.forEach(h => {
+            const escapedCode = CSS.escape(h.code);
+            const input = document.getElementById('opt-cost-input-' + escapedCode);
+            if (input) {
+                const costVal = parseFloat(input.value);
+                if (costVal >= 0) {
+                    let source = h.cost_source || '月结单价格';
+                    if (Math.abs(costVal - (h.user_cost || h.market_price)) > 0.0001) {
+                        source = '用户手动修改';
+                    }
+                    costs[h.code] = {
+                        cost: costVal,
+                        name: h.name || '',
+                        source: source,
+                        asset_type: 'option',
+                        quantity: h.quantity,
+                        multiplier: h.multiplier || 1
+                    };
+                }
+            }
+        });
+
+        // 收集RSU归属成本
+        rsuHoldingsData.forEach((r, idx) => {
+            const input = document.getElementById('rsu-cost-input-' + idx);
+            if (input) {
+                const costVal = parseFloat(input.value);
+                if (costVal > 0) {
+                    let source = r.cost_source || 'RSU归属价格';
+                    if (Math.abs(costVal - (r.user_cost || 0)) > 0.001) {
+                        source = '用户手动修改（RSU）';
+                    }
+                    costs[r.rsu_cost_key] = {
+                        cost: costVal,
+                        name: r.name || '',
+                        source: source,
+                        asset_type: 'rsu',
+                        vest_date: r.vest_date,
+                        code: r.code,
+                        quantity: r.quantity,
+                    };
+                }
+            }
+        });
+
+        if (Object.keys(costs).length === 0) {
+            showToast('没有需要确认的持仓数据', 'warning');
+            return;
+        }
+
+        const btnConfirm = document.getElementById('btn-confirm-holdings');
+        btnConfirm.disabled = true;
+        btnConfirm.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>保存中...';
+
+        fetch('/api/init-costs', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ costs })
+        })
+        .then(r => r.json())
+        .then(d => {
+            if (d.success) {
+                holdingsConfirmed = true;
+                btnConfirm.innerHTML = '<i class="fas fa-check mr-1"></i>已确认';
+                btnConfirm.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+                btnConfirm.classList.add('bg-gray-400', 'cursor-default');
+
+                // Enable next button
+                const btnNext = document.getElementById('btn-next-holdings');
+                if (btnNext) {
+                    btnNext.disabled = false;
+                    btnNext.title = '';
+                }
+
+                // 更新所有股票行的状态为"已确认"
+                holdingsData.forEach(h => {
+                    const input = document.getElementById('cost-input-' + h.code);
+                    const statusEl = document.getElementById('holding-status-' + h.code);
+                    if (input && statusEl) {
+                        h.user_cost = parseFloat(input.value) || h.user_cost;
+                        h.confirmed = true;
+                        input.classList.remove('border-blue-400', 'bg-blue-50', 'border-amber-300', 'bg-amber-50');
+                        input.classList.add('border-green-300', 'bg-green-50');
+                        statusEl.textContent = '已确认';
+                        statusEl.className = 'text-xs px-2 py-1 rounded-full text-green-600 bg-green-50';
+                        updateCostDiff(h.code);
+                    }
+                });
+
+                // 更新所有期权行的状态为"已确认"
+                optionHoldingsData.forEach(h => {
+                    const escapedCode = CSS.escape(h.code);
+                    const input = document.getElementById('opt-cost-input-' + escapedCode);
+                    const statusEl = document.getElementById('opt-holding-status-' + escapedCode);
+                    if (input && statusEl) {
+                        h.user_cost = parseFloat(input.value) || h.user_cost;
+                        h.confirmed = true;
+                        input.classList.remove('border-blue-400', 'bg-blue-50', 'border-purple-300', 'bg-purple-50');
+                        input.classList.add('border-green-300', 'bg-green-50');
+                        statusEl.textContent = '已确认';
+                        statusEl.className = 'text-xs px-2 py-1 rounded-full text-green-600 bg-green-50';
+                    }
+                });
+
+                // 更新所有RSU行的状态为"已确认"
+                rsuHoldingsData.forEach((r, idx) => {
+                    const input = document.getElementById('rsu-cost-input-' + idx);
+                    const statusEl = document.getElementById('rsu-status-' + idx);
+                    if (input && statusEl) {
+                        r.user_cost = parseFloat(input.value) || r.user_cost;
+                        r.confirmed = true;
+                        input.classList.remove('border-blue-400', 'bg-blue-50', 'border-orange-300', 'bg-orange-50');
+                        input.classList.add('border-green-300', 'bg-green-50');
+                        statusEl.textContent = '已确认';
+                        statusEl.className = 'text-xs px-2 py-1 rounded-full text-green-600 bg-green-50';
+                    }
+                });
+
+                const stockCount = holdingsData.length;
+                const optCount = optionHoldingsData.length;
+                const rsuCount = rsuHoldingsData.length;
+                const rsuText = rsuCount > 0 ? ` + ${rsuCount} 笔RSU` : '';
+                document.getElementById('holdings-status').textContent =
+                    `共 ${stockCount} 只股票 + ${optCount} 只期权${rsuText}，已全部确认`;
+
+                showToast(`已确认并保存 ${Object.keys(costs).length} 只持仓的成本价`, 'success');
+            } else {
+                btnConfirm.disabled = false;
+                btnConfirm.innerHTML = '<i class="fas fa-check-double mr-1"></i>全部确认';
+                showToast('保存失败: ' + d.error, 'error');
+            }
+        })
+        .catch(err => {
+            btnConfirm.disabled = false;
+            btnConfirm.innerHTML = '<i class="fas fa-check-double mr-1"></i>全部确认';
+            showToast('保存出错: ' + err, 'error');
+        });
+    }
+
+    function goNextFromHoldings() {
+        if (!holdingsConfirmed) {
+            showToast('请先点击"全部确认"确认持仓成本', 'warning');
+            return;
+        }
+
+        const year = document.getElementById('config-year').value;
+        const rate = document.getElementById('config-tax-rate').value;
+        const btnNext = document.getElementById('btn-next-holdings');
+        btnNext.disabled = true;
+        btnNext.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>计算中...';
+
+        showLoading('正在计算税务...', '使用加权平均法和FIFO法');
+
+        // 先自动保存期初成本
+        autoSaveInitCosts().then(() => {
+            // 执行计算
+            return fetch('/api/calculate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ year: parseInt(year), tax_rate: parseFloat(rate) })
+            });
+        })
+        .then(r => r.json())
+        .then(d => {
+            if (!d.success) {
+                hideLoading();
+                btnNext.disabled = false;
+                btnNext.innerHTML = '下一步 <i class="fas fa-arrow-right ml-1"></i>';
+                showToast('计算失败: ' + d.error, 'error');
+                return null;
+            }
+            showToast('计算完成!', 'success');
+
+            // 生成报告
+            showLoading('正在生成报告...', '即将完成');
+            return fetch('/api/report', { method: 'POST' })
+            .then(r => r.json())
+            .then(rd => {
+                hideLoading();
+                btnNext.disabled = false;
+                btnNext.innerHTML = '下一步 <i class="fas fa-arrow-right ml-1"></i>';
+
+                if (rd.success) {
+                    document.getElementById('report-content').innerHTML = marked.parse(rd.report);
+                    showPanel('report');
+                    showToast('报告已生成!', 'success');
+                } else {
+                    showToast('报告生成失败: ' + rd.error, 'error');
+                }
+            });
+        })
+        .catch(err => {
+            hideLoading();
+            btnNext.disabled = false;
+            btnNext.innerHTML = '下一步 <i class="fas fa-arrow-right ml-1"></i>';
+            showToast('计算出错: ' + err, 'error');
+        });
+    }
+
+    function renderHoldingsTable(holdings) {
+        const tbody = document.getElementById('holdings-table-body');
+        if (!holdings || holdings.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-gray-400">无期初持仓股票（可能都是年内新开仓）</td></tr>';
+            return;
+        }
+        tbody.innerHTML = holdings.map(h => {
+            const diff = h.user_cost - h.market_price;
+            const diffPct = h.market_price > 0 ? ((diff / h.market_price) * 100).toFixed(1) : 0;
+            const diffClass = Math.abs(diff) < 0.01 ? 'text-gray-400' : (diff > 0 ? 'text-red-500' : 'text-green-500');
+            const diffText = Math.abs(diff) < 0.01 ? '相同' : `${diff > 0 ? '+' : ''}${diff.toFixed(2)} (${diffPct}%)`;
+            const statusClass = h.confirmed ? 'text-green-600 bg-green-50' : 'text-amber-600 bg-amber-50';
+            const statusText = h.confirmed ? '已确认' : '待确认';
+            const rowBg = h.confirmed ? '' : 'bg-amber-50/30';
+
+            return `
+                <tr class="border-b border-gray-100 hover:bg-gray-50 ${rowBg}" id="holding-row-${h.code}">
+                    <td class="px-4 py-3 font-mono font-semibold">${h.code}</td>
+                    <td class="px-4 py-3 text-gray-700">${h.name || '-'}</td>
+                    <td class="px-4 py-3 text-right font-medium">${h.quantity.toLocaleString()}</td>
+                    <td class="px-4 py-3 text-right text-gray-500">${h.market_price.toFixed(2)}</td>
+                    <td class="px-4 py-3 text-center">
+                        <input type="number" step="0.01" value="${h.user_cost.toFixed(2)}"
+                               id="cost-input-${h.code}"
+                               onchange="onCostChanged('${h.code}')"
+                               oninput="updateCostDiff('${h.code}')"
+                               class="w-28 px-3 py-2 border-2 ${h.confirmed ? 'border-green-300 bg-green-50' : 'border-amber-300 bg-amber-50'} rounded-lg text-sm font-semibold text-center focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </td>
+                    <td class="px-4 py-3 text-right text-xs ${diffClass}">${diffText}</td>
+                    <td class="px-4 py-3 text-center">
+                        <span id="holding-status-${h.code}" class="text-xs px-2 py-1 rounded-full ${statusClass}">${statusText}</span>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function onCostChanged(code) {
+        const input = document.getElementById('cost-input-' + code);
+        const statusEl = document.getElementById('holding-status-' + code);
+        if (input && statusEl) {
+            // 标记为已修改（待保存）
+            input.classList.remove('border-green-300', 'bg-green-50', 'border-amber-300', 'bg-amber-50');
+            input.classList.add('border-blue-400', 'bg-blue-50');
+            statusEl.textContent = '已修改';
+            statusEl.className = 'text-xs px-2 py-1 rounded-full text-blue-600 bg-blue-50';
+        }
+
+        // 实时更新成本差异列
+        updateCostDiff(code);
+    }
+
+    function updateCostDiff(code) {
+        const input = document.getElementById('cost-input-' + code);
+        if (!input) return;
+
+        // 找到该股票的原始市价
+        const holding = holdingsData.find(h => h.code === code);
+        if (!holding) return;
+
+        const userCost = parseFloat(input.value) || 0;
+        const marketPrice = holding.market_price;
+        const diff = userCost - marketPrice;
+        const diffPct = marketPrice > 0 ? ((diff / marketPrice) * 100).toFixed(1) : 0;
+
+        // 找到差异列的 td（第6列，索引5）
+        const row = document.getElementById('holding-row-' + code);
+        if (!row) return;
+        const diffTd = row.querySelectorAll('td')[5];
+        if (!diffTd) return;
+
+        if (Math.abs(diff) < 0.01) {
+            diffTd.className = 'px-4 py-3 text-right text-xs text-gray-400';
+            diffTd.textContent = '相同';
+        } else {
+            const diffClass = diff > 0 ? 'text-red-500' : 'text-green-500';
+            diffTd.className = 'px-4 py-3 text-right text-xs ' + diffClass;
+            diffTd.textContent = `${diff > 0 ? '+' : ''}${diff.toFixed(2)} (${diffPct}%)`;
+        }
+    }
+
+    // ================================================================
+    // Option Holdings Cost Confirmation
+    // ================================================================
+    function renderOptionHoldingsTable(options) {
+        const section = document.getElementById('option-holdings-section');
+        const tbody = document.getElementById('option-holdings-table-body');
+        if (!options || options.length === 0) {
+            section.classList.add('hidden');
+            return;
+        }
+        section.classList.remove('hidden');
+        tbody.innerHTML = options.map(h => {
+            const dirClass = h.quantity > 0 ? 'text-green-600 bg-green-50' : 'text-red-600 bg-red-50';
+            const dirText = h.quantity > 0 ? '多头(买入)' : '空头(卖出)';
+            const absQty = Math.abs(h.quantity);
+            const costValue = absQty * (h.user_cost || h.market_price) * (h.multiplier || 1);
+            const statusClass = h.confirmed ? 'text-green-600 bg-green-50' : 'text-amber-600 bg-amber-50';
+            const statusText = h.confirmed ? '已确认' : '待确认';
+            const rowBg = h.confirmed ? '' : 'bg-purple-50/30';
+
+            return `
+                <tr class="border-b border-gray-100 hover:bg-gray-50 ${rowBg}" id="opt-holding-row-${CSS.escape(h.code)}">
+                    <td class="px-4 py-3 font-mono text-xs font-semibold">${h.code}</td>
+                    <td class="px-4 py-3 text-gray-700 text-xs">${h.name || '-'}</td>
+                    <td class="px-4 py-3 text-center"><span class="text-xs px-2 py-1 rounded-full ${dirClass}">${dirText}</span></td>
+                    <td class="px-4 py-3 text-right font-medium">${absQty}</td>
+                    <td class="px-4 py-3 text-right text-gray-500">${h.multiplier || 1}</td>
+                    <td class="px-4 py-3 text-right text-gray-500">${h.market_price.toFixed(4)}</td>
+                    <td class="px-4 py-3 text-center">
+                        <input type="number" step="0.0001" value="${(h.user_cost || h.market_price).toFixed(4)}"
+                               id="opt-cost-input-${CSS.escape(h.code)}"
+                               data-code="${h.code}"
+                               onchange="onOptCostChanged(this)"
+                               oninput="updateOptCostValue(this)"
+                               class="w-28 px-3 py-2 border-2 ${h.confirmed ? 'border-green-300 bg-green-50' : 'border-purple-300 bg-purple-50'} rounded-lg text-sm font-semibold text-center focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
+                    </td>
+                    <td class="px-4 py-3 text-right text-xs font-medium" id="opt-cost-value-${CSS.escape(h.code)}">${costValue.toLocaleString('en', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td class="px-4 py-3 text-center">
+                        <span id="opt-holding-status-${CSS.escape(h.code)}" class="text-xs px-2 py-1 rounded-full ${statusClass}">${statusText}</span>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function onOptCostChanged(inputEl) {
+        const code = inputEl.dataset.code;
+        const escapedCode = CSS.escape(code);
+        const statusEl = document.getElementById('opt-holding-status-' + escapedCode);
+        if (statusEl) {
+            inputEl.classList.remove('border-green-300', 'bg-green-50', 'border-purple-300', 'bg-purple-50');
+            inputEl.classList.add('border-blue-400', 'bg-blue-50');
+            statusEl.textContent = '已修改';
+            statusEl.className = 'text-xs px-2 py-1 rounded-full text-blue-600 bg-blue-50';
+        }
+        updateOptCostValue(inputEl);
+    }
+
+    function updateOptCostValue(inputEl) {
+        const code = inputEl.dataset.code;
+        const escapedCode = CSS.escape(code);
+        const holding = optionHoldingsData.find(h => h.code === code);
+        if (!holding) return;
+        const costPrice = parseFloat(inputEl.value) || 0;
+        const absQty = Math.abs(holding.quantity);
+        const mult = holding.multiplier || 1;
+        const costValue = absQty * costPrice * mult;
+        const valueEl = document.getElementById('opt-cost-value-' + escapedCode);
+        if (valueEl) {
+            valueEl.textContent = costValue.toLocaleString('en', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+    }
+
+    // ================================================================
+    // RSU Holdings Cost Confirmation
+    // ================================================================
+    function renderRSUHoldingsTable(rsuList) {
+        const section = document.getElementById('rsu-holdings-section');
+        const tbody = document.getElementById('rsu-holdings-table-body');
+        const summaryEl = document.getElementById('rsu-summary');
+        if (!rsuList || rsuList.length === 0) {
+            section.classList.add('hidden');
+            return;
+        }
+        section.classList.remove('hidden');
+
+        // 按股票代码和日期分组统计
+        const codeStats = {};
+        rsuList.forEach(r => {
+            if (!codeStats[r.code]) {
+                codeStats[r.code] = { name: r.name, totalQty: 0, totalTaxQty: 0, count: 0 };
+            }
+            codeStats[r.code].totalQty += r.quantity;
+            codeStats[r.code].totalTaxQty += (r.tax_stock_qty || 0);
+            codeStats[r.code].count += 1;
+        });
+
+        tbody.innerHTML = rsuList.map((r, idx) => {
+            const vestValue = r.quantity * (r.user_cost || 0);
+            const statusClass = r.confirmed ? 'text-green-600 bg-green-50' : 'text-amber-600 bg-amber-50';
+            const statusText = r.confirmed ? '已确认' : '待确认';
+            const rowBg = r.confirmed ? '' : 'bg-orange-50/30';
+            const inputBorder = r.confirmed ? 'border-green-300 bg-green-50' : 'border-orange-300 bg-orange-50';
+            const taxStockText = r.tax_stock_qty ? r.tax_stock_qty.toLocaleString() : '-';
+
+            return `
+                <tr class="border-b border-gray-100 hover:bg-gray-50 ${rowBg}" id="rsu-row-${idx}">
+                    <td class="px-4 py-3 font-mono font-semibold">${r.code}</td>
+                    <td class="px-4 py-3 text-gray-700">${r.name || '-'}</td>
+                    <td class="px-4 py-3 text-center font-medium">${r.vest_date}</td>
+                    <td class="px-4 py-3 text-right font-medium text-green-600">+${r.quantity.toLocaleString()}${r.vest_count > 1 ? '<span class=&quot;text-xs text-gray-400 ml-1&quot;>(' + r.vest_count + '批)</span>' : ''}</td>
+                    <td class="px-4 py-3 text-right font-medium text-red-500">${r.tax_stock_qty ? '-' + taxStockText : '-'}</td>
+                    <td class="px-4 py-3 text-right text-gray-500">${r.ref_price > 0 ? r.ref_price.toFixed(2) : '<span class=&quot;text-amber-500&quot;>无数据</span>'}</td>
+                    <td class="px-4 py-3 text-center">
+                        <input type="number" step="0.01" value="${(r.user_cost || 0).toFixed(2)}"
+                               id="rsu-cost-input-${idx}"
+                               data-rsu-idx="${idx}"
+                               data-rsu-key="${r.rsu_cost_key}"
+                               onchange="onRSUCostChanged(${idx})"
+                               oninput="updateRSUCostValue(${idx})"
+                               class="w-28 px-3 py-2 border-2 ${inputBorder} rounded-lg text-sm font-semibold text-center focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                               placeholder="请输入">
+                    </td>
+                    <td class="px-4 py-3 text-right text-xs font-medium" id="rsu-cost-value-${idx}">
+                        ${vestValue > 0 ? vestValue.toLocaleString('en', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '-'}
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                        <span id="rsu-status-${idx}" class="text-xs px-2 py-1 rounded-full ${statusClass}">${statusText}</span>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+
+        // 渲染汇总
+        if (Object.keys(codeStats).length > 0) {
+            summaryEl.classList.remove('hidden');
+            let summaryHtml = '<i class="fas fa-chart-bar text-gray-400 mr-1"></i><strong>RSU汇总：</strong>';
+            for (const [code, stats] of Object.entries(codeStats)) {
+                const netQty = stats.totalQty - stats.totalTaxQty;
+                summaryHtml += `<span class="ml-3"><b>${code}</b> ${stats.name}: 归属 ${stats.count} 次, 总获得 ${stats.totalQty.toLocaleString()} 股, 税股扣除 ${stats.totalTaxQty.toLocaleString()} 股, 净增 <b class="text-green-600">${netQty.toLocaleString()}</b> 股</span>`;
+            }
+            summaryEl.innerHTML = summaryHtml;
+        } else {
+            summaryEl.classList.add('hidden');
+        }
+    }
+
+    function onRSUCostChanged(idx) {
+        const input = document.getElementById('rsu-cost-input-' + idx);
+        const statusEl = document.getElementById('rsu-status-' + idx);
+        if (input && statusEl) {
+            input.classList.remove('border-green-300', 'bg-green-50', 'border-orange-300', 'bg-orange-50');
+            input.classList.add('border-blue-400', 'bg-blue-50');
+            statusEl.textContent = '已修改';
+            statusEl.className = 'text-xs px-2 py-1 rounded-full text-blue-600 bg-blue-50';
+        }
+        updateRSUCostValue(idx);
+    }
+
+    function updateRSUCostValue(idx) {
+        const input = document.getElementById('rsu-cost-input-' + idx);
+        if (!input || !rsuHoldingsData[idx]) return;
+        const costPrice = parseFloat(input.value) || 0;
+        const qty = rsuHoldingsData[idx].quantity;
+        const vestValue = qty * costPrice;
+        const valueEl = document.getElementById('rsu-cost-value-' + idx);
+        if (valueEl) {
+            valueEl.textContent = vestValue > 0
+                ? vestValue.toLocaleString('en', {minimumFractionDigits: 2, maximumFractionDigits: 2})
+                : '-';
+        }
+    }
+
+    // Legacy saveInitCosts - redirects to confirmAllHoldings
+    function saveInitCosts() {
+        confirmAllHoldings();
+    }
+
+    // ================================================================
+    // 自动保存期初成本（在计算前调用）
+    // ================================================================
+    function autoSaveInitCosts() {
+        // 如果没有加载过持仓数据，直接返回成功
+        if ((!holdingsData || holdingsData.length === 0) && (!optionHoldingsData || optionHoldingsData.length === 0) && (!rsuHoldingsData || rsuHoldingsData.length === 0)) {
+            return Promise.resolve(true);
+        }
+
+        const costs = {};
+
+        // 收集股票成本
+        holdingsData.forEach(h => {
+            const input = document.getElementById('cost-input-' + h.code);
+            if (input) {
+                const costVal = parseFloat(input.value);
+                if (costVal > 0) {
+                    let source = h.cost_source || '月结单市价';
+                    if (Math.abs(costVal - h.user_cost) > 0.001) {
+                        source = '用户手动修改';
+                    }
+                    costs[h.code] = {
+                        cost: costVal,
+                        name: h.name || '',
+                        source: source,
+                        asset_type: 'stock'
+                    };
+                }
+            }
+        });
+
+        // 收集期权成本
+        optionHoldingsData.forEach(h => {
+            const escapedCode = CSS.escape(h.code);
+            const input = document.getElementById('opt-cost-input-' + escapedCode);
+            if (input) {
+                const costVal = parseFloat(input.value);
+                if (costVal >= 0) {
+                    let source = h.cost_source || '月结单价格';
+                    if (Math.abs(costVal - (h.user_cost || h.market_price)) > 0.0001) {
+                        source = '用户手动修改';
+                    }
+                    costs[h.code] = {
+                        cost: costVal,
+                        name: h.name || '',
+                        source: source,
+                        asset_type: 'option',
+                        quantity: h.quantity,
+                        multiplier: h.multiplier || 1
+                    };
+                }
+            }
+        });
+
+        // 收集RSU归属成本
+        rsuHoldingsData.forEach((r, idx) => {
+            const input = document.getElementById('rsu-cost-input-' + idx);
+            if (input) {
+                const costVal = parseFloat(input.value);
+                if (costVal > 0) {
+                    let source = r.cost_source || 'RSU归属价格';
+                    if (Math.abs(costVal - (r.user_cost || 0)) > 0.001) {
+                        source = '用户手动修改（RSU）';
+                    }
+                    costs[r.rsu_cost_key] = {
+                        cost: costVal,
+                        name: r.name || '',
+                        source: source,
+                        asset_type: 'rsu',
+                        vest_date: r.vest_date,
+                        code: r.code,
+                        quantity: r.quantity,
+                    };
+                }
+            }
+        });
+
+        if (Object.keys(costs).length === 0) {
+            return Promise.resolve(true);
+        }
+
+        return fetch('/api/init-costs', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ costs })
+        })
+        .then(r => r.json())
+        .then(d => {
+            if (d.success) {
+                console.log(`自动保存了 ${d.saved_count} 只持仓的成本价`);
+                // 同步 holdingsData
+                holdingsData.forEach(h => {
+                    const input = document.getElementById('cost-input-' + h.code);
+                    if (input) {
+                        h.user_cost = parseFloat(input.value) || h.user_cost;
+                        h.confirmed = true;
+                    }
+                });
+                optionHoldingsData.forEach(h => {
+                    const escapedCode = CSS.escape(h.code);
+                    const input = document.getElementById('opt-cost-input-' + escapedCode);
+                    if (input) {
+                        h.user_cost = parseFloat(input.value) || h.user_cost;
+                        h.confirmed = true;
+                    }
+                });
+                // 同步RSU数据
+                rsuHoldingsData.forEach((r, idx) => {
+                    const input = document.getElementById('rsu-cost-input-' + idx);
+                    if (input) {
+                        r.user_cost = parseFloat(input.value) || r.user_cost;
+                        r.confirmed = true;
+                    }
+                });
+            }
+            return d.success;
+        })
+        .catch(err => {
+            console.error('自动保存成本失败:', err);
+            return false;
+        });
+    }
+
+
+
+
+
+    // ================================================================
+    // Cost Calculation Detail Modal
+    // ================================================================
+    function showCostDetailModal() {
+        const modal = document.getElementById('cost-detail-modal');
+        modal.classList.remove('hidden');
+        document.getElementById('cost-detail-loading').classList.remove('hidden');
+        document.getElementById('cost-detail-content').classList.add('hidden');
+        document.getElementById('cost-detail-error').classList.add('hidden');
+
+        fetch('/api/cost-calculation-detail')
+        .then(r => r.json())
+        .then(d => {
+            document.getElementById('cost-detail-loading').classList.add('hidden');
+            if (!d.success) {
+                document.getElementById('cost-detail-error').classList.remove('hidden');
+                document.getElementById('cost-detail-error-text').textContent = d.error || '加载失败';
+                return;
+            }
+
+            document.getElementById('cost-detail-content').classList.remove('hidden');
+            renderCostDetailStocks(d.stock_results || {});
+            renderCostDetailOptions(d.option_results || {});
+        })
+        .catch(err => {
+            document.getElementById('cost-detail-loading').classList.add('hidden');
+            document.getElementById('cost-detail-error').classList.remove('hidden');
+            document.getElementById('cost-detail-error-text').textContent = '加载出错: ' + err;
+        });
+    }
+
+    function hideCostDetailModal() {
+        document.getElementById('cost-detail-modal').classList.add('hidden');
+    }
+
+    function renderCostDetailStocks(stockResults) {
+        const container = document.getElementById('cost-detail-stocks-body');
+        const codes = Object.keys(stockResults);
+
+        if (codes.length === 0) {
+            container.innerHTML = '<p class="text-gray-400 text-sm py-4 text-center">无股票成本核算数据</p>';
+            return;
+        }
+
+        let html = '';
+        for (const code of codes.sort()) {
+            const r = stockResults[code];
+            const sources = r.sources || [];
+            const recCost = r.recommended_cost;
+            const recSource = r.recommended_source || '';
+            const matchedCode = r.matched_code || code;
+            const name = r.name || '';
+
+            html += `<div class="mb-4 border border-gray-200 rounded-xl overflow-hidden">`;
+            html += `<div class="px-4 py-3 bg-gray-50 flex items-center justify-between">`;
+            html += `<div>`;
+            html += `<span class="font-mono font-semibold text-sm">${code}</span>`;
+            if (matchedCode !== code) html += ` <span class="text-xs text-gray-400">→ ${matchedCode}</span>`;
+            if (name) html += ` <span class="text-sm text-gray-600 ml-2">${name}</span>`;
+            html += `</div>`;
+            if (recCost != null) {
+                html += `<div class="text-right">`;
+                html += `<span class="text-xs text-gray-400 mr-2">推荐成本:</span>`;
+                html += `<span class="font-semibold text-blue-600">${recCost.toFixed(4)} HKD</span>`;
+                if (recSource) html += ` <span class="text-xs text-gray-400 ml-1">(${recSource})</span>`;
+                html += `</div>`;
+            }
+            html += `</div>`;
+
+            if (sources.length > 0) {
+                html += `<div class="px-4 py-3">`;
+                html += `<table class="w-full text-xs">`;
+                html += `<thead><tr class="border-b border-gray-100">`;
+                html += `<th class="text-left py-1.5 font-semibold text-gray-500">来源</th>`;
+                html += `<th class="text-right py-1.5 font-semibold text-gray-500">成本价(HKD)</th>`;
+                html += `<th class="text-left py-1.5 pl-3 font-semibold text-gray-500">详情</th>`;
+                html += `</tr></thead><tbody>`;
+                for (const s of sources) {
+                    const isRec = s.cost === recCost;
+                    const rowClass = isRec ? 'bg-blue-50/50' : '';
+                    html += `<tr class="border-b border-gray-50 ${rowClass}">`;
+                    html += `<td class="py-2 text-gray-700">${s.label || '-'}${isRec ? ' <span class=\"text-blue-500 text-[10px]\">✓ 推荐</span>' : ''}</td>`;
+                    html += `<td class="py-2 text-right font-mono font-semibold ${isRec ? 'text-blue-600' : 'text-gray-700'}">${s.cost != null ? s.cost.toFixed(4) : '-'}</td>`;
+                    html += `<td class="py-2 pl-3 text-gray-500">${s.detail || ''}</td>`;
+                    html += `</tr>`;
+                }
+                html += `</tbody></table>`;
+                html += `</div>`;
+            } else {
+                html += `<div class="px-4 py-3 text-xs text-gray-400">未找到相关买入交易记录</div>`;
+            }
+
+            html += `</div>`;
+        }
+
+        container.innerHTML = html;
+    }
+
+    function renderCostDetailOptions(optionResults) {
+        const container = document.getElementById('cost-detail-options-body');
+        const codes = Object.keys(optionResults);
+
+        if (codes.length === 0) {
+            container.innerHTML = '<p class="text-gray-400 text-sm py-4 text-center">无期权成本核算数据</p>';
+            document.getElementById('cost-detail-options').classList.add('hidden');
+            return;
+        }
+
+        document.getElementById('cost-detail-options').classList.remove('hidden');
+        let html = '';
+        for (const code of codes.sort()) {
+            const r = optionResults[code];
+            const sources = r.sources || [];
+            const recCost = r.recommended_cost;
+            const recSource = r.recommended_source || '';
+            const name = r.name || '';
+
+            html += `<div class="mb-4 border border-purple-200 rounded-xl overflow-hidden">`;
+            html += `<div class="px-4 py-3 bg-purple-50/50 flex items-center justify-between">`;
+            html += `<div>`;
+            html += `<span class="font-mono font-semibold text-sm">${code}</span>`;
+            html += ` <span class="text-xs text-purple-500">(期权)</span>`;
+            if (name) html += ` <span class="text-sm text-gray-600 ml-2">${name}</span>`;
+            html += `</div>`;
+            if (recCost != null) {
+                html += `<div class="text-right">`;
+                html += `<span class="text-xs text-gray-400 mr-2">推荐成本:</span>`;
+                html += `<span class="font-semibold text-purple-600">${recCost.toFixed(4)} HKD</span>`;
+                if (recSource) html += ` <span class="text-xs text-gray-400 ml-1">(${recSource})</span>`;
+                html += `</div>`;
+            }
+            html += `</div>`;
+
+            if (sources.length > 0) {
+                html += `<div class="px-4 py-3">`;
+                html += `<table class="w-full text-xs">`;
+                html += `<thead><tr class="border-b border-purple-100">`;
+                html += `<th class="text-left py-1.5 font-semibold text-gray-500">来源</th>`;
+                html += `<th class="text-right py-1.5 font-semibold text-gray-500">成本价(HKD)</th>`;
+                html += `<th class="text-left py-1.5 pl-3 font-semibold text-gray-500">详情</th>`;
+                html += `</tr></thead><tbody>`;
+                for (const s of sources) {
+                    const isRec = s.cost === recCost;
+                    const rowClass = isRec ? 'bg-purple-50/50' : '';
+                    html += `<tr class="border-b border-gray-50 ${rowClass}">`;
+                    html += `<td class="py-2 text-gray-700">${s.label || '-'}${isRec ? ' <span class=\"text-purple-500 text-[10px]\">✓ 推荐</span>' : ''}</td>`;
+                    html += `<td class="py-2 text-right font-mono font-semibold ${isRec ? 'text-purple-600' : 'text-gray-700'}">${s.cost != null ? s.cost.toFixed(4) : '-'}</td>`;
+                    html += `<td class="py-2 pl-3 text-gray-500">${s.detail || ''}</td>`;
+                    html += `</tr>`;
+                }
+                html += `</tbody></table>`;
+                html += `</div>`;
+            } else {
+                html += `<div class="px-4 py-3 text-xs text-gray-400">未找到相关开仓交易记录</div>`;
+            }
+
+            html += `</div>`;
+        }
+
+        container.innerHTML = html;
+    }
+
+
+    // ================================================================
+    // Report
+    // ================================================================
+    function runReportAndShow() {
+        showLoading('生成报告...');
+        return fetch('/api/report', { method: 'POST' })
+        .then(r => r.json())
+        .then(d => {
+            hideLoading();
+            if (d.success) {
+                document.getElementById('report-content').innerHTML = marked.parse(d.report);
+                showPanel('report');
+                showToast('报告已生成!', 'success');
+            } else {
+                showToast('报告生成失败: ' + d.error, 'error');
+            }
+        })
+        .catch(err => { hideLoading(); showToast('报告出错: ' + err, 'error'); });
+    }
+
+    function downloadReport() {
+        window.open('/api/report/download', '_blank');
+    }
+
+
+
+    // ================================================================
+    // Clear cached results from UI
+    // ================================================================
+    function clearCachedResultsUI() {
+        // 隐藏提取结果
+        document.getElementById('extract-result').classList.add('hidden');
+        document.getElementById('extract-summary').innerHTML = '';
+        // 清除报告
+        document.getElementById('report-content').innerHTML =
+            '<p class="text-gray-400 text-center py-8"><i class="fas fa-file-alt text-4xl mb-3 block"></i>报告尚未生成。请先完成前面的步骤。</p>';
+        // 清除 IPO 数据
+        ipoData = {};
+        extractedIPOCodes = [];
+        document.getElementById('ipo-table-body').innerHTML =
+            '<tr><td colspan="6" class="px-4 py-8 text-center text-gray-400"><i class="fas fa-info-circle mr-1"></i>请先解析税务表后自动检测IPO股票</td></tr>';
+        // 清除持仓成本数据（股票+期权+RSU）
+        holdingsData = [];
+        optionHoldingsData = [];
+        rsuHoldingsData = [];
+        holdingsConfirmed = false;
+        document.getElementById('holdings-table-body').innerHTML =
+            '<tr><td colspan="7" class="px-4 py-8 text-center text-gray-400"><i class="fas fa-spinner fa-spin mr-1"></i>正在自动加载期初持仓...</td></tr>';
+        document.getElementById('option-holdings-table-body').innerHTML = '';
+        document.getElementById('option-holdings-section').classList.add('hidden');
+        document.getElementById('rsu-holdings-table-body').innerHTML = '';
+        document.getElementById('rsu-holdings-section').classList.add('hidden');
+        document.getElementById('holdings-status').textContent = '';
+    }
+
+    // 清除服务器端缓存数据
+    function clearServerCache(year) {
+        return fetch('/api/clear-cache', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ year: parseInt(year) })
+        }).then(r => r.json());
+    }
+
+    // 监听年份变更 - 清除旧数据
+    function onYearChanged() {
+        const newYear = document.getElementById('config-year').value;
+        if (newYear !== lastSyncedYear) {
+            lastSyncedYear = newYear;
+            clearCachedResultsUI();
+            showToast(`已切换到 ${newYear} 年度，请重新解析税务表`, 'info');
+        }
+    }
+
+    // ================================================================
+    // Init
+    // ================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+        // 使用 sessionStorage 判断是否为新开的页签
+        // sessionStorage 是每个浏览器页签独立的，新页签不会继承旧页签的值
+        // 而页面刷新（F5）会保留 sessionStorage
+        if (!sessionStorage.getItem('tabInitialized')) {
+            // 新页签：先重置 session 获得干净环境，再加载
+            fetch('/api/reset-session', { method: 'POST' })
+            .then(r => r.json())
+            .then(d => {
+                sessionStorage.setItem('tabInitialized', '1');
+                loadTaxFormFileList();
+                showPanel('upload');
+            })
+            .catch(err => {
+                console.error('Reset session failed:', err);
+                sessionStorage.setItem('tabInitialized', '1');
+                loadTaxFormFileList();
+                showPanel('upload');
+            });
+        } else {
+            // 页面刷新：保留当前 session 数据
+            loadTaxFormFileList();
+            showPanel('upload');
+        }
+
+        // 监听年份输入框变更
+        const yearInput = document.getElementById('config-year');
+        yearInput.addEventListener('change', onYearChanged);
+        yearInput.addEventListener('input', onYearChanged);
+
+        // 注意: 不再自动加载旧的计算缓存数据
+        // 用户每次需要重新走流程: 上传PDF → 解析 → 计算 → 生成报告
+    });
+
+    // ================================================================
+    // 隐私保护：页面关闭/离开时通知后端清理用户数据
+    // 使用 navigator.sendBeacon 确保在页面卸载时请求能可靠发出
+    // ================================================================
+    window.addEventListener('beforeunload', function() {
+        // sendBeacon 是异步非阻塞的，适合在页面关闭时发送
+        if (navigator.sendBeacon) {
+            navigator.sendBeacon('/api/cleanup-on-close', '{}');
+        }
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+{
+  "records": [
+    {
+      "futu_id": "11342616",
+      "year": 2024,
+      "account_name": "港股融資帳戶",
+      "dividend": 513.4,
+      "interest": 0.0,
+      "other_income": 0.0,
+      "currency": "HKD",
+      "subtotal": 513.4,
+      "_source_file": "df15f789c3d2ac2785b76d4603d8552f2024_E588A9E.xlsx"
+    },
+    {
+      "futu_id": "11342616",
+      "year": 2024,
+      "account_name": "美股融資帳戶",
+      "dividend": 0.0,
+      "interest": 0.0,
+      "other_income": 0.0,
+      "currency": "HKD",
+      "subtotal": 0.0,
+      "_source_file": "df15f789c3d2ac2785b76d4603d8552f2024_E588A9E.xlsx"
+    },
+    {
+      "futu_id": "11342616",
+      "year": 2024,
+      "account_name": "港元基金帳戶",
+      "dividend": 0.0,
+      "interest": 0.0,
+      "other_income": 0.0,
+      "currency": "HKD",
+      "subtotal": 0.0,
+      "_source_file": "df15f789c3d2ac2785b76d4603d8552f2024_E588A9E.xlsx"
+    },
+    {
+      "futu_id": "11342616",
+      "year": 2024,
+      "account_name": "保證金綜合帳戶-證券",
+      "dividend": 0.0,
+      "interest": 0.0,
+      "other_income": 0.0,
+      "currency": "HKD",
+      "subtotal": 0.0,
+      "_source_file": "df15f789c3d2ac2785b76d4603d8552f2024_E588A9E.xlsx"
+    },
+    {
+      "futu_id": "11342616",
+      "year": 2024,
+      "account_name": "保證金綜合帳戶-期貨",
+      "dividend": 0.0,
+      "interest": 0.0,
+      "other_income": 0.0,
+      "currency": "HKD",
+      "subtotal": 0.0,
+      "_source_file": "df15f789c3d2ac2785b76d4603d8552f2024_E588A9E.xlsx"
+    }
+  ],
+  "totals": {
+    "total_dividend": 513.4,
+    "total_interest": 0.0,
+    "total_other_income": 0.0,
+    "grand_total": 513.4
+  },
+  "exchange_rates": {
+    "USD": {
+      "rate": 7.8035,
+      "period": "Dec 2024"
+    },
+    "GBP": {
+      "rate": 9.9899,
+      "period": "Dec 2024"
+    },
+    "CAD": {
+      "rate": 5.7081,
+      "period": "Dec 2024"
+    },
+    "CHF": {
+      "rate": 8.8635,
+      "period": "Dec 2024"
+    },
+    "JPY_per_100": {
+      "rate": 5.1662,
+      "period": "Dec 2024"
+    },
+    "AUD": {
+      "rate": 5.1518,
+      "period": "Dec 2024"
+    },
+    "EUR": {
+      "rate": 8.445,
+      "period": "Dec 2024"
+    },
+    "RMB_per_100HKD": {
+      "rate": 91.2634,
+      "period": "Dec 2024"
+    }
+  },
+  "files": [
+    {
+      "filename": "df15f789c3d2ac2785b76d4603d8552f2024_E588A9E.xlsx",
+      "year": 2024,
+      "total_dividend": 513.4,
+      "total_interest": 0.0,
+      "total_other_income": 0.0,
+      "grand_total": 513.4
+    }
+  ]
+}
