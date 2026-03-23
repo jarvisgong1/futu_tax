@@ -1,0 +1,28 @@
+{
+  "records": [
+    {
+      "futu_id": "1001200188888888",
+      "year": 2025,
+      "account_name": "保证金综合帐户-证券",
+      "dividend": 5739.35,
+      "interest": 0.0,
+      "other_income": 0.0,
+      "currency": "HKD",
+      "subtotal": 5739.35,
+      "_source_file": "generated_dividend_2025_12.xlsx"
+    }
+  ],
+  "totals": {
+    "total_dividend": 5739.35,
+    "total_interest": 0.0,
+    "total_other_income": 0.0,
+    "grand_total": 5739.35
+  },
+  "exchange_rates": {},
+  "files": [
+    {
+      "filename": "generated_dividend_2025_12.xlsx",
+      "year": 2025
+    }
+  ]
+}

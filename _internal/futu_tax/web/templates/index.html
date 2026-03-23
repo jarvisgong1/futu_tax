@@ -193,18 +193,61 @@
                         </div>
                     </div>
 
-                    <!-- Year config -->
-                    <div class="mt-6 flex items-center space-x-4 p-4 bg-gray-50 rounded-xl">
-                        <label class="text-sm font-medium text-gray-700">计算年度:</label>
-                        <input type="number" id="config-year" value="{{ state.year }}" min="2020" max="2030"
-                               class="w-24 px-3 py-2 border border-gray-300 rounded-lg text-center font-semibold focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        <label class="text-sm font-medium text-gray-700 ml-4">税率:</label>
-                        <select id="config-tax-rate" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
-                            <option value="0.20" selected>20% (中国大陆)</option>
-                            <option value="0.00">0% (香港/无税)</option>
-                            <option value="0.15">15%</option>
-                            <option value="0.10">10%</option>
-                        </select>
+                    <!-- Year / Tax Rate / Exchange Rate config -->
+                    <div class="mt-6 p-4 bg-gray-50 rounded-xl space-y-3">
+                        <!-- 第一行：计算年度 + 税率 -->
+                        <div class="flex items-center space-x-4">
+                            <label class="text-sm font-medium text-gray-700 whitespace-nowrap">计算年度:</label>
+                            <input type="number" id="config-year" value="{{ state.year }}" min="2020" max="2030"
+                                   class="w-24 px-3 py-2 border border-gray-300 rounded-lg text-center font-semibold focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <label class="text-sm font-medium text-gray-700 ml-4 whitespace-nowrap">税率:</label>
+                            <select id="config-tax-rate" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                <option value="0.20" selected>20% (中国大陆)</option>
+                                <option value="0.00">0% (香港/无税)</option>
+                                <option value="0.15">15%</option>
+                                <option value="0.10">10%</option>
+                            </select>
+                        </div>
+                        <!-- 第二行：汇率（与年度税率同级显示） -->
+                        <div class="flex items-center space-x-3 pt-2 border-t border-gray-200">
+                            <label class="text-sm font-medium text-gray-700 whitespace-nowrap">
+                                <i class="fas fa-exchange-alt text-blue-500 mr-1"></i>汇率:
+                            </label>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-sm text-gray-600">1 HKD =</span>
+                                <input type="number" id="config-rate-hkd" step="0.00001"
+                                       value="{{ state.exchange_rates.HKD }}"
+                                       class="w-28 px-2 py-1.5 border border-gray-300 rounded-lg text-sm text-center font-semibold focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                       onchange="onMainRateChanged()">
+                                <span class="text-sm text-gray-500">CNY</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-sm text-gray-600">1 USD =</span>
+                                <input type="number" id="config-rate-usd" step="0.0001"
+                                       value="{{ state.exchange_rates.USD }}"
+                                       class="w-28 px-2 py-1.5 border border-gray-300 rounded-lg text-sm text-center font-semibold focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                       onchange="onMainRateChanged()">
+                                <span class="text-sm text-gray-500">CNY</span>
+                            </div>
+                            <span id="rates-source-badge-main" class="text-xs px-2 py-0.5 rounded-full
+                                {% if state.exchange_rates_source == 'auto' %}bg-green-100 text-green-700
+                                {% elif state.exchange_rates_source == 'config' %}bg-blue-100 text-blue-700
+                                {% elif state.exchange_rates_source == 'manual' %}bg-amber-100 text-amber-700
+                                {% else %}bg-gray-100 text-gray-600{% endif %}">
+                                {% if state.exchange_rates_source == 'auto' %}✓ 自动
+                                {% elif state.exchange_rates_source == 'config' %}✓ 配置
+                                {% elif state.exchange_rates_source == 'manual' %}✎ 手动
+                                {% else %}◉ 默认{% endif %}
+                            </span>
+                            <button onclick="autoFetchExchangeRatesMain()" id="btn-fetch-rates-main"
+                                    class="text-xs px-2.5 py-1.5 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition whitespace-nowrap"
+                                    title="根据计算年份从央行自动获取上年末汇率中间价">
+                                <i class="fas fa-sync-alt mr-1"></i>自动获取
+                            </button>
+                        </div>
+                        <div class="text-xs text-gray-400 pl-1">
+                            <i class="fas fa-info-circle mr-1"></i>汇率参考计算年度上一年最后工作日的央行中间价（如2025年度使用2024年末汇率）
+                        </div>
                     </div>
 
                     <!-- Parse progress -->
@@ -402,10 +445,6 @@
                                 <button onclick="fetchAllIPOPrices()" id="btn-fetch-all"
                                         class="px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-xs font-medium">
                                     <i class="fas fa-cloud-download-alt mr-1"></i>一键获取所有发行价
-                                </button>
-                                <button onclick="confirmAllIPO()" id="btn-confirm-ipo"
-                                        class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition text-xs font-medium">
-                                    <i class="fas fa-check-double mr-1"></i>确认IPO价格
                                 </button>
                             </div>
 
@@ -678,12 +717,12 @@
 
     <!-- Settings Modal -->
     <div id="settings-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center">
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 animate-slide-in">
-            <div class="px-6 py-4 border-b flex justify-between items-center">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 animate-slide-in max-h-[90vh] flex flex-col">
+            <div class="px-6 py-4 border-b flex justify-between items-center flex-shrink-0">
                 <h3 class="text-lg font-bold"><i class="fas fa-cog text-gray-400 mr-2"></i>设置</h3>
                 <button onclick="hideSettings()" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times"></i></button>
             </div>
-            <div class="p-6 space-y-4">
+            <div class="p-6 space-y-4 overflow-y-auto flex-1">
                 <div>
                     <label class="text-sm font-medium text-gray-700">计算年度</label>
                     <input type="number" id="settings-year" value="{{ state.year }}" min="2020" max="2030"
@@ -705,8 +744,58 @@
                         <option value="manual">手动指定</option>
                     </select>
                 </div>
+                <!-- 汇率配置 -->
+                <div class="border-t pt-4 mt-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-sm font-medium text-gray-700">
+                            <i class="fas fa-exchange-alt text-blue-400 mr-1"></i>汇率 (折合人民币)
+                        </label>
+                        <button onclick="autoFetchExchangeRates()" id="btn-fetch-rates"
+                                class="text-xs px-2 py-1 bg-blue-50 text-blue-600 rounded hover:bg-blue-100 transition"
+                                title="根据计算年份从央行自动获取">
+                            <i class="fas fa-sync-alt mr-1"></i>自动获取
+                        </button>
+                    </div>
+                    <div id="rates-source-badge" class="mb-2">
+                        <span class="text-xs px-2 py-0.5 rounded-full
+                            {% if state.exchange_rates_source == 'auto' %}bg-green-100 text-green-700
+                            {% elif state.exchange_rates_source == 'config' %}bg-blue-100 text-blue-700
+                            {% elif state.exchange_rates_source == 'manual' %}bg-amber-100 text-amber-700
+                            {% else %}bg-gray-100 text-gray-600{% endif %}">
+                            {% if state.exchange_rates_source == 'auto' %}✓ 央行自动获取
+                            {% elif state.exchange_rates_source == 'config' %}✓ 配置文件 (央行中间价)
+                            {% elif state.exchange_rates_source == 'manual' %}✎ 手动设置
+                            {% else %}◉ 内置默认值{% endif %}
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs text-gray-500">1 HKD =</label>
+                            <div class="flex items-center">
+                                <input type="number" id="settings-rate-hkd" step="0.00001"
+                                       value="{{ state.exchange_rates.HKD }}"
+                                       class="mt-1 w-full px-3 py-2 border rounded-lg text-sm"
+                                       onchange="markRatesManual()">
+                                <span class="ml-1 text-xs text-gray-500">CNY</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-xs text-gray-500">1 USD =</label>
+                            <div class="flex items-center">
+                                <input type="number" id="settings-rate-usd" step="0.0001"
+                                       value="{{ state.exchange_rates.USD }}"
+                                       class="mt-1 w-full px-3 py-2 border rounded-lg text-sm"
+                                       onchange="markRatesManual()">
+                                <span class="ml-1 text-xs text-gray-500">CNY</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-1">
+                        来源: 中国人民银行授权中国外汇交易中心公布的人民币汇率中间价 (年末最后工作日)
+                    </p>
+                </div>
             </div>
-            <div class="px-6 py-4 border-t flex justify-end space-x-3">
+            <div class="px-6 py-4 border-t flex justify-end space-x-3 flex-shrink-0">
                 <button onclick="hideSettings()" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 text-sm">取消</button>
                 <button onclick="applySettings()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">保存</button>
             </div>
@@ -785,6 +874,10 @@
         }
         updateStepIndicators();
 
+        // 进入上传面板时，刷新文件列表确保与服务器同步
+        if (name === 'upload') {
+            loadTaxFormFileList();
+        }
         // 进入成本确认面板时，同时自动执行IPO检测和持仓加载
         if (name === 'holdings') {
             autoDetectAndFetchIPO();
@@ -807,12 +900,27 @@
             clearCachedResultsUI();
         }
 
-        // 同步到后端 config
+        // 同步到后端 config (年份变化时后端会自动更新汇率)
         fetch('/api/config', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ year: parseInt(year), tax_rate: parseFloat(rate) })
-        }).catch(() => {});
+        })
+        .then(r => r.json())
+        .then(d => {
+            if (d && d.exchange_rates) {
+                // 同步汇率到设置面板
+                document.getElementById('settings-rate-hkd').value = d.exchange_rates.HKD;
+                document.getElementById('settings-rate-usd').value = d.exchange_rates.USD;
+                // 同步汇率到主面板配置区
+                document.getElementById('config-rate-hkd').value = d.exchange_rates.HKD;
+                document.getElementById('config-rate-usd').value = d.exchange_rates.USD;
+                const source = d.exchange_rates_source || 'default';
+                updateRatesSourceBadge(source);
+                updateMainRatesSourceBadge(source);
+            }
+        })
+        .catch(() => {});
     }
 
     function updateStepIndicators() {
@@ -895,15 +1003,184 @@
     // ================================================================
     function showSettings() { document.getElementById('settings-modal').classList.remove('hidden'); }
     function hideSettings() { document.getElementById('settings-modal').classList.add('hidden'); }
+
+    // 标记汇率为手动修改
+    function markRatesManual() {
+        updateRatesSourceBadge('manual');
+        updateMainRatesSourceBadge('manual');
+    }
+
+    // 更新设置面板汇率来源标签
+    function updateRatesSourceBadge(source) {
+        const badge = document.getElementById('rates-source-badge');
+        if (source === 'auto') {
+            badge.innerHTML = '<span class="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-700">✓ 央行自动获取</span>';
+        } else if (source === 'config') {
+            badge.innerHTML = '<span class="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">✓ 配置文件 (央行中间价)</span>';
+        } else if (source === 'manual') {
+            badge.innerHTML = '<span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">✎ 手动设置</span>';
+        } else {
+            badge.innerHTML = '<span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">◉ 内置默认值</span>';
+        }
+    }
+
+    // 更新主面板汇率来源标签
+    function updateMainRatesSourceBadge(source) {
+        const badge = document.getElementById('rates-source-badge-main');
+        if (!badge) return;
+        badge.className = 'text-xs px-2 py-0.5 rounded-full';
+        if (source === 'auto') {
+            badge.className += ' bg-green-100 text-green-700';
+            badge.textContent = '✓ 自动';
+        } else if (source === 'config') {
+            badge.className += ' bg-blue-100 text-blue-700';
+            badge.textContent = '✓ 配置';
+        } else if (source === 'manual') {
+            badge.className += ' bg-amber-100 text-amber-700';
+            badge.textContent = '✎ 手动';
+        } else {
+            badge.className += ' bg-gray-100 text-gray-600';
+            badge.textContent = '◉ 默认';
+        }
+    }
+
+    // 主面板汇率输入框手动修改时触发
+    function onMainRateChanged() {
+        const hkd = document.getElementById('config-rate-hkd').value;
+        const usd = document.getElementById('config-rate-usd').value;
+        // 同步到设置面板
+        document.getElementById('settings-rate-hkd').value = hkd;
+        document.getElementById('settings-rate-usd').value = usd;
+        updateMainRatesSourceBadge('manual');
+        updateRatesSourceBadge('manual');
+        // 保存到后端
+        const hkdRate = parseFloat(hkd);
+        const usdRate = parseFloat(usd);
+        if (!isNaN(hkdRate) && hkdRate > 0 && !isNaN(usdRate) && usdRate > 0) {
+            fetch('/api/exchange-rates/update', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ hkd_rate: hkdRate, usd_rate: usdRate })
+            }).catch(() => {});
+        }
+    }
+
+    // 主面板自动获取汇率按钮
+    function autoFetchExchangeRatesMain() {
+        const year = document.getElementById('config-year').value;
+        const btn = document.getElementById('btn-fetch-rates-main');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>获取中...';
+
+        fetch('/api/exchange-rates/fetch', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ year: parseInt(year) })
+        })
+        .then(r => r.json())
+        .then(d => {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-sync-alt mr-1"></i>自动获取';
+            if (d.success && d.rates) {
+                if (d.rates.HKD) {
+                    document.getElementById('config-rate-hkd').value = d.rates.HKD;
+                    document.getElementById('settings-rate-hkd').value = d.rates.HKD;
+                }
+                if (d.rates.USD) {
+                    document.getElementById('config-rate-usd').value = d.rates.USD;
+                    document.getElementById('settings-rate-usd').value = d.rates.USD;
+                }
+                const source = d.source || 'default';
+                updateMainRatesSourceBadge(source);
+                updateRatesSourceBadge(source);
+                const dateInfo = d.date ? ` (${d.date})` : '';
+                if (d.source === 'auto') {
+                    showToast(`已获取 ${year} 年度汇率（上年末央行中间价）${dateInfo}`, 'success');
+                } else if (d.source === 'config') {
+                    showToast(`已从配置文件加载 ${year} 年度汇率（央行中间价）${dateInfo}`, 'success');
+                } else {
+                    showToast(`未能获取到汇率，已使用内置默认值`, 'info');
+                }
+            } else {
+                showToast('获取汇率失败: ' + (d.error || '未知错误'), 'error');
+            }
+        })
+        .catch(err => {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-sync-alt mr-1"></i>自动获取';
+            showToast('获取汇率失败: ' + err, 'error');
+        });
+    }
+
+    // 自动从央行获取汇率（设置面板）
+    function autoFetchExchangeRates() {
+        const year = document.getElementById('settings-year').value;
+        const btn = document.getElementById('btn-fetch-rates');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>获取中...';
+
+        fetch('/api/exchange-rates/fetch', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ year: parseInt(year) })
+        })
+        .then(r => r.json())
+        .then(d => {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-sync-alt mr-1"></i>自动获取';
+            if (d.success && d.rates) {
+                if (d.rates.HKD) {
+                    document.getElementById('settings-rate-hkd').value = d.rates.HKD;
+                    document.getElementById('config-rate-hkd').value = d.rates.HKD;
+                }
+                if (d.rates.USD) {
+                    document.getElementById('settings-rate-usd').value = d.rates.USD;
+                    document.getElementById('config-rate-usd').value = d.rates.USD;
+                }
+                const source = d.source || 'default';
+                updateRatesSourceBadge(source);
+                updateMainRatesSourceBadge(source);
+                const dateInfo = d.date ? ` (${d.date})` : '';
+                if (d.source === 'auto') {
+                    showToast(`已获取 ${year} 年度汇率（上年末央行中间价）${dateInfo}`, 'success');
+                } else if (d.source === 'config') {
+                    showToast(`已从配置文件加载 ${year} 年度汇率（央行中间价）${dateInfo}`, 'success');
+                } else {
+                    showToast(`未能获取到 ${year} 年汇率，已使用内置默认值`, 'info');
+                }
+            } else {
+                showToast('获取汇率失败: ' + (d.error || '未知错误'), 'error');
+            }
+        })
+        .catch(err => {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-sync-alt mr-1"></i>自动获取';
+            showToast('获取汇率失败: ' + err, 'error');
+        });
+    }
+
     function applySettings() {
         const year = document.getElementById('settings-year').value;
         const rate = document.getElementById('settings-tax-rate').value;
         const method = document.getElementById('settings-cost-method').value;
+        const hkdRate = parseFloat(document.getElementById('settings-rate-hkd').value);
+        const usdRate = parseFloat(document.getElementById('settings-rate-usd').value);
+
+        // 构建请求数据
+        const configData = {
+            year: parseInt(year),
+            tax_rate: parseFloat(rate),
+            init_cost_method: method
+        };
+        // 包含汇率（如果值有效）
+        if (!isNaN(hkdRate) && hkdRate > 0 && !isNaN(usdRate) && usdRate > 0) {
+            configData.exchange_rates = { HKD: hkdRate, USD: usdRate };
+        }
 
         fetch('/api/config', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ year: parseInt(year), tax_rate: parseFloat(rate), init_cost_method: method })
+            body: JSON.stringify(configData)
         })
         .then(r => r.json())
         .then(d => {
@@ -914,12 +1191,28 @@
                 // 同步税率选择
                 document.getElementById('config-tax-rate').value = rate;
 
-                // 如果年份变了，清除旧数据
+                // 如果年份变了，清除旧数据并更新汇率显示
                 if (year !== lastSyncedYear) {
                     lastSyncedYear = year;
                     clearCachedResultsUI();
+                    // 如果后端自动更新了汇率(年份变化)，同步到UI
+                    if (d.exchange_rates) {
+                        document.getElementById('settings-rate-hkd').value = d.exchange_rates.HKD;
+                        document.getElementById('settings-rate-usd').value = d.exchange_rates.USD;
+                        document.getElementById('config-rate-hkd').value = d.exchange_rates.HKD;
+                        document.getElementById('config-rate-usd').value = d.exchange_rates.USD;
+                        const source = d.exchange_rates_source || 'default';
+                        updateRatesSourceBadge(source);
+                        updateMainRatesSourceBadge(source);
+                    }
                     showToast(`已切换到 ${year} 年度，缓存已清除`, 'info');
                 }
+
+                // 同步汇率到主面板
+                const hkd = document.getElementById('settings-rate-hkd').value;
+                const usd = document.getElementById('settings-rate-usd').value;
+                document.getElementById('config-rate-hkd').value = hkd;
+                document.getElementById('config-rate-usd').value = usd;
 
                 showToast('设置已保存', 'success');
                 hideSettings();
@@ -1120,6 +1413,7 @@
         }
 
         const year = document.getElementById('config-year').value;
+        const rate = document.getElementById('config-tax-rate').value;
         const btn = document.getElementById('btn-next-upload');
         btn.disabled = true;
         btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>解析中...';
@@ -1127,19 +1421,31 @@
         // Show progress container
         const progressContainer = document.getElementById('parse-progress-container');
         progressContainer.classList.remove('hidden');
-        document.getElementById('parse-progress-bar').style.width = '20%';
-        document.getElementById('parse-progress-percent').textContent = '20%';
-        document.getElementById('parse-progress-msg').textContent = '正在解析税务表...';
+        document.getElementById('parse-progress-bar').style.width = '10%';
+        document.getElementById('parse-progress-percent').textContent = '10%';
+        document.getElementById('parse-progress-msg').textContent = '正在同步配置...';
         document.getElementById('parse-progress-title').textContent = '正在解析税务表...';
         document.getElementById('parse-progress-files').innerHTML = '';
         document.getElementById('extract-result').classList.add('hidden');
 
         progressContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-        fetch('/api/parse-tax-forms', {
+        // 先同步年份到后端，确保 session 中的年份正确，再发送解析请求
+        fetch('/api/config', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ year: parseInt(year) })
+            body: JSON.stringify({ year: parseInt(year), tax_rate: parseFloat(rate) })
+        })
+        .then(() => {
+            document.getElementById('parse-progress-bar').style.width = '20%';
+            document.getElementById('parse-progress-percent').textContent = '20%';
+            document.getElementById('parse-progress-msg').textContent = '正在解析税务表...';
+            
+            return fetch('/api/parse-tax-forms', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ year: parseInt(year) })
+            });
         })
         .then(r => r.json())
         .then(d => {
@@ -1180,30 +1486,33 @@
                 `;
                 filesDiv.appendChild(div);
             });
-            // 显示股息表解析信息
+            // 显示股息表解析信息（支持多年度）
             if (d.dividend) {
-                const div = document.createElement('div');
-                if (d.dividend.file_count > 0) {
-                    div.className = 'flex items-center justify-between py-1 px-2 bg-amber-50/80 rounded mt-1';
-                    div.innerHTML = `
-                        <span class="text-amber-700"><i class="fas fa-coins mr-1 text-amber-500"></i>股息表 (${d.dividend.file_count}个文件)</span>
-                        <span class="text-amber-600 font-medium">合计收入 HKD ${d.dividend.grand_total.toLocaleString('zh-CN', {minimumFractionDigits: 2})}</span>
-                    `;
+                const allYears = d.dividend.all_years || {};
+                const yearKeys = Object.keys(allYears).map(Number).sort();
+                if (yearKeys.length > 0) {
+                    yearKeys.forEach(yr => {
+                        const yrInfo = allYears[yr];
+                        const div = document.createElement('div');
+                        const isCurrent = (yr === parseInt(document.getElementById('config-year').value));
+                        div.className = `flex items-center justify-between py-1 px-2 ${isCurrent ? 'bg-amber-50/80' : 'bg-blue-50/80'} rounded mt-1`;
+                        div.innerHTML = `
+                            <span class="${isCurrent ? 'text-amber-700' : 'text-blue-700'}">
+                                <i class="fas fa-coins mr-1 ${isCurrent ? 'text-amber-500' : 'text-blue-500'}"></i>
+                                ${yr}年股息表 (${yrInfo.file_count}个文件, ${yrInfo.record_count}条记录)
+                                ${isCurrent ? '<span class="text-xs bg-amber-200 text-amber-800 px-1 rounded ml-1">当前年度</span>' : ''}
+                            </span>
+                            <span class="${isCurrent ? 'text-amber-600' : 'text-blue-600'} font-medium">合计 HKD ${yrInfo.grand_total.toLocaleString('zh-CN', {minimumFractionDigits: 2})}</span>
+                        `;
+                        filesDiv.appendChild(div);
+                    });
                 } else {
+                    const div = document.createElement('div');
                     div.className = 'flex items-center justify-between py-1 px-2 bg-gray-50/80 rounded mt-1';
                     div.innerHTML = `
-                        <span class="text-gray-500"><i class="fas fa-coins mr-1 text-gray-400"></i>股息表：无匹配当前年度的数据</span>
+                        <span class="text-gray-500"><i class="fas fa-coins mr-1 text-gray-400"></i>股息表：未解析到有效数据</span>
                     `;
-                }
-                filesDiv.appendChild(div);
-                // 显示年份不匹配的警告
-                if (d.dividend.warnings && d.dividend.warnings.length > 0) {
-                    d.dividend.warnings.forEach(w => {
-                        const warnDiv = document.createElement('div');
-                        warnDiv.className = 'flex items-center py-1 px-2 bg-orange-50/80 rounded mt-1';
-                        warnDiv.innerHTML = `<span class="text-orange-600 text-sm"><i class="fas fa-exclamation-triangle mr-1 text-orange-400"></i>${w}</span>`;
-                        filesDiv.appendChild(warnDiv);
-                    });
+                    filesDiv.appendChild(div);
                 }
             }
 
@@ -1219,36 +1528,44 @@
                 summaryHtml += `<p class="mt-1"><i class="fas fa-calculator text-blue-500 mr-1"></i>` +
                     `已自动计算 <b class="text-blue-600">${autoCost.computed}</b> 只持仓的买入成本（跨年度加权平均）</p>`;
             }
-            // 股息数据摘要
+            // 股息数据摘要（支持多年度）
             if (dividendData) {
-                if (dividendData.file_count > 0 && dividendData.record_count > 0) {
-                    summaryHtml += `<div class="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">` +
-                        `<p class="font-semibold text-amber-800"><i class="fas fa-coins text-amber-500 mr-1"></i>股息/利息收入 (${dividendData.file_count}个股息表, ${dividendData.record_count}条记录)</p>` +
-                        `<div class="grid grid-cols-2 gap-2 mt-2 text-sm">`;
-                    if (dividendData.total_dividend > 0) {
-                        summaryHtml += `<p class="text-amber-700">全年股息: <b class="text-amber-800">HKD ${dividendData.total_dividend.toLocaleString('zh-CN', {minimumFractionDigits: 2})}</b></p>`;
-                    }
-                    if (dividendData.total_interest > 0) {
-                        summaryHtml += `<p class="text-amber-700">全年利息: <b class="text-amber-800">HKD ${dividendData.total_interest.toLocaleString('zh-CN', {minimumFractionDigits: 2})}</b></p>`;
-                    }
-                    if (dividendData.total_other_income > 0) {
-                        summaryHtml += `<p class="text-amber-700">其他收入: <b class="text-amber-800">HKD ${dividendData.total_other_income.toLocaleString('zh-CN', {minimumFractionDigits: 2})}</b></p>`;
-                    }
-                    summaryHtml += `<p class="text-amber-900 font-semibold">合计收入: <b>HKD ${dividendData.grand_total.toLocaleString('zh-CN', {minimumFractionDigits: 2})}</b></p>`;
-                    summaryHtml += `</div>`;
-                } else {
-                    summaryHtml += `<div class="mt-3 p-3 bg-gray-50 border border-gray-200 rounded-lg">` +
-                        `<p class="text-gray-600"><i class="fas fa-info-circle text-gray-400 mr-1"></i>上传的股息表中没有匹配当前计算年度的数据</p>`;
-                }
-                // 显示年份不匹配警告
-                if (dividendData.warnings && dividendData.warnings.length > 0) {
-                    summaryHtml += `<div class="mt-2">`;
-                    dividendData.warnings.forEach(w => {
-                        summaryHtml += `<p class="text-orange-600 text-sm"><i class="fas fa-exclamation-triangle text-orange-400 mr-1"></i>${w}</p>`;
+                const allYears = dividendData.all_years || {};
+                const yearKeys = Object.keys(allYears).map(Number).sort();
+                if (yearKeys.length > 0) {
+                    summaryHtml += `<div class="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">`;
+                    summaryHtml += `<p class="font-semibold text-amber-800"><i class="fas fa-coins text-amber-500 mr-1"></i>股息/利息收入 (共${yearKeys.length}个年度)</p>`;
+                    
+                    yearKeys.forEach(yr => {
+                        const yrInfo = allYears[yr];
+                        const isCurrent = (yr === parseInt(document.getElementById('config-year').value));
+                        const labelClass = isCurrent ? 'text-amber-800 font-semibold' : 'text-blue-800';
+                        const bgClass = isCurrent ? 'bg-amber-100' : 'bg-blue-50';
+                        summaryHtml += `<div class="mt-2 p-2 ${bgClass} rounded">`;
+                        summaryHtml += `<p class="${labelClass}">`;
+                        summaryHtml += `${yr}年 (${yrInfo.file_count}个文件, ${yrInfo.record_count}条记录)`;
+                        if (isCurrent) summaryHtml += ` <span class="text-xs bg-amber-200 text-amber-800 px-1 rounded">当前年度</span>`;
+                        summaryHtml += `</p>`;
+                        summaryHtml += `<div class="grid grid-cols-2 gap-1 mt-1 text-sm">`;
+                        if (yrInfo.total_dividend > 0) {
+                            summaryHtml += `<p class="text-gray-700">股息: <b>HKD ${yrInfo.total_dividend.toLocaleString('zh-CN', {minimumFractionDigits: 2})}</b></p>`;
+                        }
+                        if (yrInfo.total_interest > 0) {
+                            summaryHtml += `<p class="text-gray-700">利息: <b>HKD ${yrInfo.total_interest.toLocaleString('zh-CN', {minimumFractionDigits: 2})}</b></p>`;
+                        }
+                        if (yrInfo.total_other_income > 0) {
+                            summaryHtml += `<p class="text-gray-700">其他: <b>HKD ${yrInfo.total_other_income.toLocaleString('zh-CN', {minimumFractionDigits: 2})}</b></p>`;
+                        }
+                        summaryHtml += `<p class="font-semibold">合计: <b>HKD ${yrInfo.grand_total.toLocaleString('zh-CN', {minimumFractionDigits: 2})}</b></p>`;
+                        summaryHtml += `</div></div>`;
                     });
+                    
                     summaryHtml += `</div>`;
+                } else if (dividendData.file_count === 0 && dividendData.record_count === 0) {
+                    summaryHtml += `<div class="mt-3 p-3 bg-gray-50 border border-gray-200 rounded-lg">` +
+                        `<p class="text-gray-600"><i class="fas fa-info-circle text-gray-400 mr-1"></i>上传的股息表中未解析到有效数据</p>` +
+                        `</div>`;
                 }
-                summaryHtml += `</div>`;
             }
             document.getElementById('extract-summary').innerHTML = summaryHtml;
 
@@ -1725,48 +2042,8 @@
     }
 
     function confirmAllIPO() {
-        // Save IPO prices first, then mark as confirmed
-        const prices = {};
-        document.querySelectorAll('#ipo-table-body tr').forEach(row => {
-            const code = row.id?.replace('ipo-row-', '');
-            if (!code) return;
-            const price = parseFloat(document.getElementById('ipo-price-' + code)?.value);
-            const name = document.getElementById('ipo-name-' + code)?.value || '';
-            const source = document.getElementById('ipo-source-' + code)?.textContent || '';
-            if (price > 0) {
-                prices[code] = { price, name, source };
-            }
-        });
-
-        const btnConfirm = document.getElementById('btn-confirm-ipo');
-        btnConfirm.disabled = true;
-        btnConfirm.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>保存中...';
-
-        fetch('/api/ipo-prices', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prices })
-        })
-        .then(r => r.json())
-        .then(d => {
-            if (d.success) {
-                ipoConfirmed = true;
-                btnConfirm.innerHTML = '<i class="fas fa-check mr-1"></i>已确认';
-                btnConfirm.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
-                btnConfirm.classList.add('bg-gray-400', 'cursor-default');
-                
-                showToast(`已确认并保存 ${Object.keys(prices).length} 只股票的IPO价格`, 'success');
-            } else {
-                btnConfirm.disabled = false;
-                btnConfirm.innerHTML = '<i class="fas fa-check-double mr-1"></i>确认IPO价格';
-                showToast('保存失败: ' + d.error, 'error');
-            }
-        })
-        .catch(err => {
-            btnConfirm.disabled = false;
-            btnConfirm.innerHTML = '<i class="fas fa-check-double mr-1"></i>确认IPO价格';
-            showToast('保存出错: ' + err, 'error');
-        });
+        // IPO确认已统一到"全部确认"按钮，此函数保留兼容性
+        confirmAllHoldings();
     }
 
     // goNextFromIPO is no longer used as a separate step navigation
@@ -1913,6 +2190,29 @@
                 }
                 const priceCount = d.found_count || 0;
                 showToast(`已获取 ${Object.keys(allResults).length} 只股票信息 (${priceCount}只有发行价)`, priceCount > 0 ? 'success' : 'warning');
+                
+                // 自动保存获取到的IPO价格到后端，并刷新期初持仓成本
+                if (priceCount > 0) {
+                    const pricesToSave = {};
+                    for (const [code, info] of Object.entries(allResults)) {
+                        if (info.price && info.price > 0) {
+                            pricesToSave[code] = { price: info.price, name: info.name || '', source: info.source || '' };
+                        }
+                    }
+                    fetch('/api/ipo-prices', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ prices: pricesToSave })
+                    })
+                    .then(r => r.json())
+                    .then(saveResult => {
+                        if (saveResult.success) {
+                            // 刷新期初持仓列表，使IPO发行价反映到持仓成本中
+                            autoLoadInitHoldings();
+                        }
+                    })
+                    .catch(() => {}); // 静默处理保存失败
+                }
             } else {
                 showToast('批量获取失败: ' + d.error, 'error');
             }
@@ -2069,19 +2369,43 @@
     }
 
     function confirmAllHoldings() {
-        // Save costs first, then mark as confirmed
-        const costs = {};
+        // ============================================================
+        // Step 1: 收集所有数据（IPO + 股票 + 期权 + RSU）
+        // ============================================================
+
+        // 收集 IPO 发行价
+        const ipoPrices = {};
+        const ipoWarnings = [];
+        document.querySelectorAll('#ipo-table-body tr').forEach(row => {
+            const code = row.id?.replace('ipo-row-', '');
+            if (!code) return;
+            const priceEl = document.getElementById('ipo-price-' + code);
+            const nameEl = document.getElementById('ipo-name-' + code);
+            const sourceEl = document.getElementById('ipo-source-' + code);
+            const price = parseFloat(priceEl?.value) || 0;
+            const name = nameEl?.value || '';
+            const source = sourceEl?.textContent || '';
+
+            ipoPrices[code] = { price, name, source };
+
+            // 检查异常：价格为0或负数
+            if (price <= 0) {
+                ipoWarnings.push({ code, name, issue: '发行价为 0 或未填写' });
+            } else if (price < 0.01) {
+                ipoWarnings.push({ code, name, issue: `发行价异常偏低 (${price})` });
+            }
+        });
 
         // 收集股票成本
+        const costs = {};
+        const stockWarnings = [];
         holdingsData.forEach(h => {
             const input = document.getElementById('cost-input-' + h.code);
             if (input) {
                 const costVal = parseFloat(input.value);
                 if (costVal > 0) {
-                    // 判断来源：如果用户没有修改值（与加载时一致），保留原始source
                     let source = h.cost_source || '月结单市价';
                     if (Math.abs(costVal - h.user_cost) > 0.001) {
-                        // 用户手动修改了值
                         source = '用户手动修改';
                     }
                     costs[h.code] = {
@@ -2090,6 +2414,12 @@
                         source: source,
                         asset_type: 'stock'
                     };
+                    // 检查异常：成本价与月结单市价相同（用户可能未修改为真实买入成本）
+                    if (h.market_price > 0 && Math.abs(costVal - h.market_price) < 0.001) {
+                        stockWarnings.push({ code: h.code, name: h.name, issue: `成本价与结单初期成本相同 (${costVal.toFixed(2)})，可能未修改` });
+                    }
+                } else if (costVal === 0 || isNaN(costVal)) {
+                    stockWarnings.push({ code: h.code, name: h.name, issue: '成本价为 0 或未填写' });
                 }
             }
         });
@@ -2136,96 +2466,230 @@
                         code: r.code,
                         quantity: r.quantity,
                     };
+                } else if (costVal === 0 || isNaN(costVal)) {
+                    stockWarnings.push({ code: r.code, name: r.name, issue: 'RSU归属成本为 0 或未填写' });
                 }
             }
         });
 
-        if (Object.keys(costs).length === 0) {
-            showToast('没有需要确认的持仓数据', 'warning');
+        const hasIPO = Object.keys(ipoPrices).length > 0;
+        const hasCosts = Object.keys(costs).length > 0;
+        if (!hasIPO && !hasCosts) {
+            showToast('没有需要确认的数据', 'warning');
             return;
         }
 
+        // ============================================================
+        // Step 2: 检查异常，如有则弹窗确认
+        // ============================================================
+        const allWarnings = [...ipoWarnings, ...stockWarnings];
+        if (allWarnings.length > 0) {
+            _showCostAnomalyDialog(allWarnings, ipoPrices, costs);
+            return;
+        }
+
+        // 无异常，直接保存
+        _doConfirmAndSaveAll(ipoPrices, costs);
+    }
+
+    // 显示成本异常确认弹窗
+    function _showCostAnomalyDialog(warnings, ipoPrices, costs) {
+        // 构建弹窗内容
+        let warningHtml = '<div class="text-left">';
+        warningHtml += '<p class="text-sm text-gray-700 mb-3">以下成本数据存在异常，请确认是否继续：</p>';
+        warningHtml += '<div class="max-h-64 overflow-y-auto border border-amber-200 rounded-lg">';
+        warningHtml += '<table class="w-full text-sm">';
+        warningHtml += '<thead><tr class="bg-amber-50"><th class="px-3 py-2 text-left text-amber-800">代码</th><th class="px-3 py-2 text-left text-amber-800">名称</th><th class="px-3 py-2 text-left text-amber-800">异常原因</th></tr></thead>';
+        warningHtml += '<tbody>';
+        warnings.forEach(w => {
+            warningHtml += `<tr class="border-t border-amber-100">`;
+            warningHtml += `<td class="px-3 py-2 font-mono text-amber-900">${w.code}</td>`;
+            warningHtml += `<td class="px-3 py-2 text-gray-700">${w.name || '-'}</td>`;
+            warningHtml += `<td class="px-3 py-2 text-red-600 font-medium">${w.issue}</td>`;
+            warningHtml += `</tr>`;
+        });
+        warningHtml += '</tbody></table></div>';
+        warningHtml += '<p class="text-xs text-gray-500 mt-3"><i class="fas fa-info-circle mr-1"></i>价格为 0 的股票将以零成本计算盈亏，可能导致税额偏高；成本与结单初期成本相同意味着可能未修改为真实买入均价。建议返回修改为真实成本。</p>';
+        warningHtml += '</div>';
+
+        // 创建模态弹窗
+        const overlay = document.createElement('div');
+        overlay.id = 'cost-anomaly-dialog';
+        overlay.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+        overlay.innerHTML = `
+            <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full mx-4 overflow-hidden animate-slide-in">
+                <div class="px-6 py-4 border-b border-gray-100 bg-amber-50">
+                    <h3 class="text-lg font-bold text-amber-800">
+                        <i class="fas fa-exclamation-triangle text-amber-500 mr-2"></i>成本异常提示
+                    </h3>
+                    <p class="text-sm text-amber-600 mt-1">检测到 ${warnings.length} 项成本数据异常</p>
+                </div>
+                <div class="px-6 py-4">
+                    ${warningHtml}
+                </div>
+                <div class="px-6 py-4 border-t border-gray-100 bg-gray-50 flex justify-end space-x-3">
+                    <button id="btn-anomaly-cancel" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition text-sm font-medium">
+                        <i class="fas fa-arrow-left mr-1"></i>返回修改
+                    </button>
+                    <button id="btn-anomaly-confirm" class="px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition text-sm font-medium">
+                        <i class="fas fa-check mr-1"></i>确认继续
+                    </button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+
+        // 绑定事件
+        document.getElementById('btn-anomaly-cancel').addEventListener('click', () => {
+            overlay.remove();
+        });
+        document.getElementById('btn-anomaly-confirm').addEventListener('click', () => {
+            overlay.remove();
+            _doConfirmAndSaveAll(ipoPrices, costs);
+        });
+        // 点击遮罩层关闭
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) overlay.remove();
+        });
+    }
+
+    // 执行实际的保存操作（IPO价格 + 持仓成本）
+    function _doConfirmAndSaveAll(ipoPrices, costs) {
         const btnConfirm = document.getElementById('btn-confirm-holdings');
         btnConfirm.disabled = true;
         btnConfirm.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>保存中...';
 
-        fetch('/api/init-costs', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ costs })
-        })
-        .then(r => r.json())
-        .then(d => {
-            if (d.success) {
-                holdingsConfirmed = true;
-                btnConfirm.innerHTML = '<i class="fas fa-check mr-1"></i>已确认';
-                btnConfirm.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
-                btnConfirm.classList.add('bg-gray-400', 'cursor-default');
+        // 并行保存 IPO 价格和持仓成本
+        const hasIPO = Object.keys(ipoPrices).length > 0;
+        const hasCosts = Object.keys(costs).length > 0;
 
-                // Enable next button
-                const btnNext = document.getElementById('btn-next-holdings');
-                if (btnNext) {
-                    btnNext.disabled = false;
-                    btnNext.title = '';
+        const savePromises = [];
+
+        // 保存 IPO 价格
+        if (hasIPO) {
+            const pricesToSave = {};
+            for (const [code, info] of Object.entries(ipoPrices)) {
+                if (info.price > 0) {
+                    pricesToSave[code] = { price: info.price, name: info.name, source: info.source };
                 }
+            }
+            if (Object.keys(pricesToSave).length > 0) {
+                savePromises.push(
+                    fetch('/api/ipo-prices', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ prices: pricesToSave })
+                    }).then(r => r.json()).then(d => ({ type: 'ipo', success: d.success, error: d.error }))
+                );
+            }
+        }
 
-                // 更新所有股票行的状态为"已确认"
-                holdingsData.forEach(h => {
-                    const input = document.getElementById('cost-input-' + h.code);
-                    const statusEl = document.getElementById('holding-status-' + h.code);
-                    if (input && statusEl) {
-                        h.user_cost = parseFloat(input.value) || h.user_cost;
-                        h.confirmed = true;
-                        input.classList.remove('border-blue-400', 'bg-blue-50', 'border-amber-300', 'bg-amber-50');
-                        input.classList.add('border-green-300', 'bg-green-50');
-                        statusEl.textContent = '已确认';
-                        statusEl.className = 'text-xs px-2 py-1 rounded-full text-green-600 bg-green-50';
-                        updateCostDiff(h.code);
-                    }
-                });
+        // 保存持仓成本
+        if (hasCosts) {
+            savePromises.push(
+                fetch('/api/init-costs', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ costs })
+                }).then(r => r.json()).then(d => ({ type: 'costs', success: d.success, error: d.error }))
+            );
+        }
 
-                // 更新所有期权行的状态为"已确认"
-                optionHoldingsData.forEach(h => {
-                    const escapedCode = CSS.escape(h.code);
-                    const input = document.getElementById('opt-cost-input-' + escapedCode);
-                    const statusEl = document.getElementById('opt-holding-status-' + escapedCode);
-                    if (input && statusEl) {
-                        h.user_cost = parseFloat(input.value) || h.user_cost;
-                        h.confirmed = true;
-                        input.classList.remove('border-blue-400', 'bg-blue-50', 'border-purple-300', 'bg-purple-50');
-                        input.classList.add('border-green-300', 'bg-green-50');
-                        statusEl.textContent = '已确认';
-                        statusEl.className = 'text-xs px-2 py-1 rounded-full text-green-600 bg-green-50';
-                    }
-                });
+        // 如果没有需要保存的数据（只有价格为0的IPO），仍然标记为已确认
+        if (savePromises.length === 0) {
+            savePromises.push(Promise.resolve({ type: 'noop', success: true }));
+        }
 
-                // 更新所有RSU行的状态为"已确认"
-                rsuHoldingsData.forEach((r, idx) => {
-                    const input = document.getElementById('rsu-cost-input-' + idx);
-                    const statusEl = document.getElementById('rsu-status-' + idx);
-                    if (input && statusEl) {
-                        r.user_cost = parseFloat(input.value) || r.user_cost;
-                        r.confirmed = true;
-                        input.classList.remove('border-blue-400', 'bg-blue-50', 'border-orange-300', 'bg-orange-50');
-                        input.classList.add('border-green-300', 'bg-green-50');
-                        statusEl.textContent = '已确认';
-                        statusEl.className = 'text-xs px-2 py-1 rounded-full text-green-600 bg-green-50';
-                    }
-                });
-
-                const stockCount = holdingsData.length;
-                const optCount = optionHoldingsData.length;
-                const rsuCount = rsuHoldingsData.length;
-                const rsuText = rsuCount > 0 ? ` + ${rsuCount} 笔RSU` : '';
-                document.getElementById('holdings-status').textContent =
-                    `共 ${stockCount} 只股票 + ${optCount} 只期权${rsuText}，已全部确认`;
-
-                showToast(`已确认并保存 ${Object.keys(costs).length} 只持仓的成本价`, 'success');
-            } else {
+        Promise.all(savePromises)
+        .then(results => {
+            const failed = results.filter(r => !r.success);
+            if (failed.length > 0) {
                 btnConfirm.disabled = false;
                 btnConfirm.innerHTML = '<i class="fas fa-check-double mr-1"></i>全部确认';
-                showToast('保存失败: ' + d.error, 'error');
+                showToast('保存失败: ' + failed.map(f => f.error).join('; '), 'error');
+                return;
             }
+
+            // 全部保存成功
+            holdingsConfirmed = true;
+            ipoConfirmed = true;
+            btnConfirm.innerHTML = '<i class="fas fa-check mr-1"></i>已确认';
+            btnConfirm.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+            btnConfirm.classList.add('bg-gray-400', 'cursor-default');
+
+            // Enable next button
+            const btnNext = document.getElementById('btn-next-holdings');
+            if (btnNext) {
+                btnNext.disabled = false;
+                btnNext.title = '';
+            }
+
+            // 更新所有 IPO 行的状态为"已确认"
+            document.querySelectorAll('#ipo-table-body tr').forEach(row => {
+                const code = row.id?.replace('ipo-row-', '');
+                if (!code) return;
+                const statEl = document.getElementById('ipo-status-' + code);
+                if (statEl) {
+                    statEl.textContent = '已确认';
+                    statEl.className = 'text-xs px-2 py-1 rounded-full text-green-600 bg-green-50';
+                }
+            });
+
+            // 更新所有股票行的状态为"已确认"
+            holdingsData.forEach(h => {
+                const input = document.getElementById('cost-input-' + h.code);
+                const statusEl = document.getElementById('holding-status-' + h.code);
+                if (input && statusEl) {
+                    h.user_cost = parseFloat(input.value) || h.user_cost;
+                    h.confirmed = true;
+                    input.classList.remove('border-blue-400', 'bg-blue-50', 'border-amber-300', 'bg-amber-50');
+                    input.classList.add('border-green-300', 'bg-green-50');
+                    statusEl.textContent = '已确认';
+                    statusEl.className = 'text-xs px-2 py-1 rounded-full text-green-600 bg-green-50';
+                    updateCostDiff(h.code);
+                }
+            });
+
+            // 更新所有期权行的状态为"已确认"
+            optionHoldingsData.forEach(h => {
+                const escapedCode = CSS.escape(h.code);
+                const input = document.getElementById('opt-cost-input-' + escapedCode);
+                const statusEl = document.getElementById('opt-holding-status-' + escapedCode);
+                if (input && statusEl) {
+                    h.user_cost = parseFloat(input.value) || h.user_cost;
+                    h.confirmed = true;
+                    input.classList.remove('border-blue-400', 'bg-blue-50', 'border-purple-300', 'bg-purple-50');
+                    input.classList.add('border-green-300', 'bg-green-50');
+                    statusEl.textContent = '已确认';
+                    statusEl.className = 'text-xs px-2 py-1 rounded-full text-green-600 bg-green-50';
+                }
+            });
+
+            // 更新所有RSU行的状态为"已确认"
+            rsuHoldingsData.forEach((r, idx) => {
+                const input = document.getElementById('rsu-cost-input-' + idx);
+                const statusEl = document.getElementById('rsu-status-' + idx);
+                if (input && statusEl) {
+                    r.user_cost = parseFloat(input.value) || r.user_cost;
+                    r.confirmed = true;
+                    input.classList.remove('border-blue-400', 'bg-blue-50', 'border-orange-300', 'bg-orange-50');
+                    input.classList.add('border-green-300', 'bg-green-50');
+                    statusEl.textContent = '已确认';
+                    statusEl.className = 'text-xs px-2 py-1 rounded-full text-green-600 bg-green-50';
+                }
+            });
+
+            const stockCount = holdingsData.length;
+            const optCount = optionHoldingsData.length;
+            const rsuCount = rsuHoldingsData.length;
+            const ipoCount = Object.keys(ipoPrices).length;
+            const rsuText = rsuCount > 0 ? ` + ${rsuCount} 笔RSU` : '';
+            const ipoText = ipoCount > 0 ? ` + ${ipoCount} 只IPO` : '';
+            document.getElementById('holdings-status').textContent =
+                `共 ${stockCount} 只股票 + ${optCount} 只期权${rsuText}${ipoText}，已全部确认`;
+
+            const totalCount = Object.keys(costs).length + ipoCount;
+            showToast(`已确认并保存全部 ${totalCount} 项成本数据`, 'success');
         })
         .catch(err => {
             btnConfirm.disabled = false;
@@ -2394,6 +2858,17 @@
             const statusClass = h.confirmed ? 'text-green-600 bg-green-50' : 'text-amber-600 bg-amber-50';
             const statusText = h.confirmed ? '已确认' : '待确认';
             const rowBg = h.confirmed ? '' : 'bg-purple-50/30';
+            
+            // 检测成本价是否可能不准确：月结单价格作为空头期权成本时通常偏低
+            const costSource = h.cost_source || '';
+            const isMarketPriceFallback = costSource.includes('月结单') && !h.confirmed;
+            const isSuspicious = isMarketPriceFallback && h.quantity < 0 && h.user_cost === h.market_price;
+            const costWarning = isSuspicious
+                ? '<div class="text-[10px] text-red-500 mt-1">⚠ 此为收盘市价，非开仓价</div>'
+                : (!h.confirmed && costSource ? `<div class="text-[10px] text-gray-400 mt-1">${costSource}</div>` : '');
+            const inputBorderClass = isSuspicious
+                ? 'border-red-400 bg-red-50'
+                : (h.confirmed ? 'border-green-300 bg-green-50' : 'border-purple-300 bg-purple-50');
 
             return `
                 <tr class="border-b border-gray-100 hover:bg-gray-50 ${rowBg}" id="opt-holding-row-${CSS.escape(h.code)}">
@@ -2409,7 +2884,8 @@
                                data-code="${h.code}"
                                onchange="onOptCostChanged(this)"
                                oninput="updateOptCostValue(this)"
-                               class="w-28 px-3 py-2 border-2 ${h.confirmed ? 'border-green-300 bg-green-50' : 'border-purple-300 bg-purple-50'} rounded-lg text-sm font-semibold text-center focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
+                               class="w-28 px-3 py-2 border-2 ${inputBorderClass} rounded-lg text-sm font-semibold text-center focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
+                        ${costWarning}
                     </td>
                     <td class="px-4 py-3 text-right text-xs font-medium" id="opt-cost-value-${CSS.escape(h.code)}">${costValue.toLocaleString('en', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
                     <td class="px-4 py-3 text-center">
@@ -2630,46 +3106,69 @@
             }
         });
 
-        if (Object.keys(costs).length === 0) {
+        // 同时收集并保存IPO价格
+        const ipoPrices = {};
+        document.querySelectorAll('#ipo-table-body tr').forEach(row => {
+            const code = row.id?.replace('ipo-row-', '');
+            if (!code) return;
+            const price = parseFloat(document.getElementById('ipo-price-' + code)?.value) || 0;
+            const name = document.getElementById('ipo-name-' + code)?.value || '';
+            const source = document.getElementById('ipo-source-' + code)?.textContent || '';
+            if (price > 0) {
+                ipoPrices[code] = { price, name, source };
+            }
+        });
+
+        const savePromises = [];
+
+        if (Object.keys(costs).length > 0) {
+            savePromises.push(
+                fetch('/api/init-costs', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ costs })
+                })
+                .then(r => r.json())
+                .then(d => {
+                    if (d.success) {
+                        console.log(`自动保存了 ${d.saved_count} 只持仓的成本价`);
+                        holdingsData.forEach(h => {
+                            const input = document.getElementById('cost-input-' + h.code);
+                            if (input) { h.user_cost = parseFloat(input.value) || h.user_cost; h.confirmed = true; }
+                        });
+                        optionHoldingsData.forEach(h => {
+                            const escapedCode = CSS.escape(h.code);
+                            const input = document.getElementById('opt-cost-input-' + escapedCode);
+                            if (input) { h.user_cost = parseFloat(input.value) || h.user_cost; h.confirmed = true; }
+                        });
+                        rsuHoldingsData.forEach((r, idx) => {
+                            const input = document.getElementById('rsu-cost-input-' + idx);
+                            if (input) { r.user_cost = parseFloat(input.value) || r.user_cost; r.confirmed = true; }
+                        });
+                    }
+                    return d.success;
+                })
+            );
+        }
+
+        if (Object.keys(ipoPrices).length > 0) {
+            savePromises.push(
+                fetch('/api/ipo-prices', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prices: ipoPrices })
+                })
+                .then(r => r.json())
+                .then(d => d.success)
+            );
+        }
+
+        if (savePromises.length === 0) {
             return Promise.resolve(true);
         }
 
-        return fetch('/api/init-costs', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ costs })
-        })
-        .then(r => r.json())
-        .then(d => {
-            if (d.success) {
-                console.log(`自动保存了 ${d.saved_count} 只持仓的成本价`);
-                // 同步 holdingsData
-                holdingsData.forEach(h => {
-                    const input = document.getElementById('cost-input-' + h.code);
-                    if (input) {
-                        h.user_cost = parseFloat(input.value) || h.user_cost;
-                        h.confirmed = true;
-                    }
-                });
-                optionHoldingsData.forEach(h => {
-                    const escapedCode = CSS.escape(h.code);
-                    const input = document.getElementById('opt-cost-input-' + escapedCode);
-                    if (input) {
-                        h.user_cost = parseFloat(input.value) || h.user_cost;
-                        h.confirmed = true;
-                    }
-                });
-                // 同步RSU数据
-                rsuHoldingsData.forEach((r, idx) => {
-                    const input = document.getElementById('rsu-cost-input-' + idx);
-                    if (input) {
-                        r.user_cost = parseFloat(input.value) || r.user_cost;
-                        r.confirmed = true;
-                    }
-                });
-            }
-            return d.success;
-        })
+        return Promise.all(savePromises)
+        .then(results => results.every(r => r === true))
         .catch(err => {
             console.error('自动保存成本失败:', err);
             return false;
@@ -2873,6 +3372,13 @@
     // Clear cached results from UI
     // ================================================================
     function clearCachedResultsUI() {
+        // 重置解析进度容器（切换年度后旧的进度信息应该被清除）
+        document.getElementById('parse-progress-container').classList.add('hidden');
+        document.getElementById('parse-progress-bar').style.width = '0%';
+        document.getElementById('parse-progress-percent').textContent = '0%';
+        document.getElementById('parse-progress-msg').textContent = '准备中...';
+        document.getElementById('parse-progress-title').textContent = '正在解析税务表...';
+        document.getElementById('parse-progress-files').innerHTML = '';
         // 隐藏提取结果
         document.getElementById('extract-result').classList.add('hidden');
         document.getElementById('extract-summary').innerHTML = '';
@@ -2882,6 +3388,7 @@
         // 清除 IPO 数据
         ipoData = {};
         extractedIPOCodes = [];
+        ipoConfirmed = false;
         document.getElementById('ipo-table-body').innerHTML =
             '<tr><td colspan="6" class="px-4 py-8 text-center text-gray-400"><i class="fas fa-info-circle mr-1"></i>请先解析税务表后自动检测IPO股票</td></tr>';
         // 清除持仓成本数据（股票+期权+RSU）
@@ -2896,6 +3403,14 @@
         document.getElementById('rsu-holdings-table-body').innerHTML = '';
         document.getElementById('rsu-holdings-section').classList.add('hidden');
         document.getElementById('holdings-status').textContent = '';
+        // 恢复持仓确认按钮状态
+        const btnConfirm = document.getElementById('btn-confirm-holdings');
+        if (btnConfirm) {
+            btnConfirm.innerHTML = '<i class="fas fa-check-double mr-1"></i>全部确认';
+            btnConfirm.classList.remove('bg-gray-400', 'cursor-default');
+            btnConfirm.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+            btnConfirm.disabled = false;
+        }
     }
 
     // 清除服务器端缓存数据
@@ -2907,13 +3422,58 @@
         }).then(r => r.json());
     }
 
-    // 监听年份变更 - 清除旧数据
+    // 监听年份变更 - 清除旧数据并同步到后端
     function onYearChanged() {
         const newYear = document.getElementById('config-year').value;
         if (newYear !== lastSyncedYear) {
             lastSyncedYear = newYear;
             clearCachedResultsUI();
-            showToast(`已切换到 ${newYear} 年度，请重新解析税务表`, 'info');
+            
+            // 同步年份到后端（确保parse-tax-forms使用正确的年份）
+            const rate = document.getElementById('config-tax-rate').value;
+            document.getElementById('nav-year').textContent = newYear;
+            document.getElementById('settings-year').value = newYear;
+            
+            // 年份变化时自动刷新汇率
+            const btnMain = document.getElementById('btn-fetch-rates-main');
+            if (btnMain) {
+                btnMain.disabled = true;
+                btnMain.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>获取中...';
+            }
+            
+            fetch('/api/config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ year: parseInt(newYear), tax_rate: parseFloat(rate) })
+            })
+            .then(r => r.json())
+            .then(d => {
+                if (btnMain) {
+                    btnMain.disabled = false;
+                    btnMain.innerHTML = '<i class="fas fa-sync-alt mr-1"></i>自动获取';
+                }
+                if (d && d.exchange_rates) {
+                    // 同步汇率到主面板和设置面板
+                    document.getElementById('config-rate-hkd').value = d.exchange_rates.HKD;
+                    document.getElementById('config-rate-usd').value = d.exchange_rates.USD;
+                    document.getElementById('settings-rate-hkd').value = d.exchange_rates.HKD;
+                    document.getElementById('settings-rate-usd').value = d.exchange_rates.USD;
+                    const source = d.exchange_rates_source || 'default';
+                    updateMainRatesSourceBadge(source);
+                    updateRatesSourceBadge(source);
+                }
+            })
+            .catch(() => {
+                if (btnMain) {
+                    btnMain.disabled = false;
+                    btnMain.innerHTML = '<i class="fas fa-sync-alt mr-1"></i>自动获取';
+                }
+            });
+            
+            // 刷新文件列表（确保文件列表是最新的）
+            loadTaxFormFileList();
+            
+            showToast(`已切换到 ${newYear} 年度，汇率已自动更新`, 'info');
         }
     }
 
@@ -2921,29 +3481,10 @@
     // Init
     // ================================================================
     document.addEventListener('DOMContentLoaded', () => {
-        // 使用 sessionStorage 判断是否为新开的页签
-        // sessionStorage 是每个浏览器页签独立的，新页签不会继承旧页签的值
-        // 而页面刷新（F5）会保留 sessionStorage
-        if (!sessionStorage.getItem('tabInitialized')) {
-            // 新页签：先重置 session 获得干净环境，再加载
-            fetch('/api/reset-session', { method: 'POST' })
-            .then(r => r.json())
-            .then(d => {
-                sessionStorage.setItem('tabInitialized', '1');
-                loadTaxFormFileList();
-                showPanel('upload');
-            })
-            .catch(err => {
-                console.error('Reset session failed:', err);
-                sessionStorage.setItem('tabInitialized', '1');
-                loadTaxFormFileList();
-                showPanel('upload');
-            });
-        } else {
-            // 页面刷新：保留当前 session 数据
-            loadTaxFormFileList();
-            showPanel('upload');
-        }
+        // 保留当前 session 数据（不再自动 reset-session，避免丢失已上传文件）
+        // 用户可通过"新建会话"按钮手动重置
+        loadTaxFormFileList();
+        showPanel('upload');
 
         // 监听年份输入框变更
         const yearInput = document.getElementById('config-year');
@@ -2955,7 +3496,7 @@
     });
 
     // ================================================================
-    // 隐私保护：页面关闭/离开时通知后端清理用户数据
+    // 隐私保护：页面关闭/exe退出时通知后端清理用户数据
     // 使用 navigator.sendBeacon 确保在页面卸载时请求能可靠发出
     // ================================================================
     window.addEventListener('beforeunload', function() {

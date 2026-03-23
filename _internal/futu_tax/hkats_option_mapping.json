@@ -2,7 +2,7 @@
   "_source": "港交所官网 - 可供买卖的股票期权名单",
   "_url": "https://www.hkex.com.hk/chi/prod/drprod/so/classlist_so_c.htm",
   "_last_updated": "2026-03-11",
-  "_description": "HKATS代号 → 正股代码(5位补零) + 正股名称",
+  "_description": "HKATS代号 → 正股代码(5位补零) + 正股名称 + 合约单位(contract_size, 默认1000, 仅特殊值标注)",
   "mapping": {
     "SHK": {"stock_code": "00016", "name_zh": "新鸿基地产发展有限公司"},
     "SET": {"stock_code": "00020", "name_zh": "商汤集团股份有限公司"},
@@ -76,7 +76,7 @@
     "CLP": {"stock_code": "00002", "name_zh": "中电控股有限公司"},
     "HKG": {"stock_code": "00003", "name_zh": "香港中华煤气有限公司"},
     "WHL": {"stock_code": "00004", "name_zh": "九龙仓集团有限公司"},
-    "HKB": {"stock_code": "00005", "name_zh": "汇丰控股有限公司"},
+    "HKB": {"stock_code": "00005", "name_zh": "汇丰控股有限公司", "contract_size": 400},
     "HEH": {"stock_code": "00006", "name_zh": "电能实业有限公司"},
     "HLD": {"stock_code": "00012", "name_zh": "恒基兆业地产有限公司"},
     "NWD": {"stock_code": "00017", "name_zh": "新世界发展有限公司"},

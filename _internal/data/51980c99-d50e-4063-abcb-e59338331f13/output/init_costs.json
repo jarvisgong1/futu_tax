@@ -1,0 +1,34 @@
+{
+  "_说明": "期初持仓成本配置文件 - 用户确认的真实买入成本",
+  "_使用方法": "格式: 股票代码 -> {cost: 成本价, name: 公司名, source: 来源说明}",
+  "700": {
+    "cost": 378.2,
+    "name": "腾讯控股",
+    "source": "2025年度移动加权平均成本",
+    "asset_type": "stock"
+  },
+  "AAPL": {
+    "cost": 229.2982,
+    "name": "",
+    "source": "2025年度移动加权平均成本",
+    "asset_type": "stock"
+  },
+  "MSFT": {
+    "cost": 468.5,
+    "name": "",
+    "source": "2025年度移动加权平均成本",
+    "asset_type": "stock"
+  },
+  "NVDA": {
+    "cost": 145.5542,
+    "name": "",
+    "source": "2025年度移动加权平均成本",
+    "asset_type": "stock"
+  },
+  "TSLA": {
+    "cost": 263.4953,
+    "name": "",
+    "source": "2025年度移动加权平均成本",
+    "asset_type": "stock"
+  }
+}

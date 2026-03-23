@@ -1,0 +1,141 @@
+{
+  "stock_results": {
+    "700": {
+      "code": "700",
+      "matched_code": "700",
+      "name": "腾讯控股",
+      "current_quantity": 500.0,
+      "sources": [
+        {
+          "type": "weighted_avg",
+          "label": "2025年度移动加权平均成本",
+          "cost": 378.2,
+          "detail": "考虑期初持仓和卖出后的加权平均成本378.2000"
+        }
+      ],
+      "recommended_cost": 378.2,
+      "recommended_source": "2025年度移动加权平均成本"
+    },
+    "AAPL": {
+      "code": "AAPL",
+      "matched_code": "AAPL",
+      "name": "",
+      "current_quantity": 200.0,
+      "sources": [
+        {
+          "type": "buy_trades",
+          "label": "2025年度买入交易均价",
+          "cost": 230.5345,
+          "total_qty": 100.0,
+          "trade_count": 1,
+          "detail": "1笔买入，共100股，均价230.5345"
+        },
+        {
+          "type": "weighted_avg",
+          "label": "2025年度移动加权平均成本",
+          "cost": 229.2982,
+          "detail": "考虑期初持仓和卖出后的加权平均成本229.2982"
+        }
+      ],
+      "recommended_cost": 229.2982,
+      "recommended_source": "2025年度移动加权平均成本"
+    },
+    "MSFT": {
+      "code": "MSFT",
+      "matched_code": "MSFT",
+      "name": "",
+      "current_quantity": 100.0,
+      "sources": [
+        {
+          "type": "weighted_avg",
+          "label": "2025年度移动加权平均成本",
+          "cost": 468.5,
+          "detail": "考虑期初持仓和卖出后的加权平均成本468.5000"
+        }
+      ],
+      "recommended_cost": 468.5,
+      "recommended_source": "2025年度移动加权平均成本"
+    },
+    "NVDA": {
+      "code": "NVDA",
+      "matched_code": "NVDA",
+      "name": "",
+      "current_quantity": 150.0,
+      "sources": [
+        {
+          "type": "buy_trades",
+          "label": "2025年度买入交易均价",
+          "cost": 155.5284,
+          "total_qty": 100.0,
+          "trade_count": 1,
+          "detail": "1笔买入，共100股，均价155.5284"
+        },
+        {
+          "type": "weighted_avg",
+          "label": "2025年度移动加权平均成本",
+          "cost": 145.5542,
+          "detail": "考虑期初持仓和卖出后的加权平均成本145.5542"
+        }
+      ],
+      "recommended_cost": 145.5542,
+      "recommended_source": "2025年度移动加权平均成本"
+    },
+    "TSLA": {
+      "code": "TSLA",
+      "matched_code": "TSLA",
+      "name": "",
+      "current_quantity": 100.0,
+      "sources": [
+        {
+          "type": "buy_trades",
+          "label": "2025年度买入交易均价",
+          "cost": 260.386,
+          "total_qty": 50.0,
+          "trade_count": 1,
+          "detail": "1笔买入，共50股，均价260.3860"
+        },
+        {
+          "type": "weighted_avg",
+          "label": "2025年度移动加权平均成本",
+          "cost": 263.4953,
+          "detail": "考虑期初持仓和卖出后的加权平均成本263.4953"
+        }
+      ],
+      "recommended_cost": 263.4953,
+      "recommended_source": "2025年度移动加权平均成本"
+    }
+  },
+  "option_results": {},
+  "auto_costs": {
+    "700": {
+      "cost": 378.2,
+      "name": "腾讯控股",
+      "source": "2025年度移动加权平均成本",
+      "asset_type": "stock"
+    },
+    "AAPL": {
+      "cost": 229.2982,
+      "name": "",
+      "source": "2025年度移动加权平均成本",
+      "asset_type": "stock"
+    },
+    "MSFT": {
+      "cost": 468.5,
+      "name": "",
+      "source": "2025年度移动加权平均成本",
+      "asset_type": "stock"
+    },
+    "NVDA": {
+      "cost": 145.5542,
+      "name": "",
+      "source": "2025年度移动加权平均成本",
+      "asset_type": "stock"
+    },
+    "TSLA": {
+      "cost": 263.4953,
+      "name": "",
+      "source": "2025年度移动加权平均成本",
+      "asset_type": "stock"
+    }
+  }
+}
